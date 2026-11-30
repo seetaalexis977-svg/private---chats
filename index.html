@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Private Chats V8 - Real Messages + Real Calls</title>
+<title>Private Chats V8.1 - Fixed Messages</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial}
 body{background:#0f0f0f;color:#fff}
@@ -16,7 +16,7 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;backgroun
 .hidden{display:none}
 .tabs{display:flex;gap:8px;padding:10px}
 .tabs button{flex:1}
-.msg{padding:8px 12px;margin:6px 0;border-radius:12px;max-width:80%}
+.msg{padding:8px 12px;margin:6px 0;border-radius:12px;max-width:80%;word-break:break-word}
 .me{background:#00c853;margin-left:auto}
 .other{background:#333}
 #videoBox video{width:100%;border-radius:12px;background:#000;margin-top:10px}
@@ -26,9 +26,8 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;backgroun
 </style>
 </head>
 <body>
-<header>PRIVATE <span>CHATS</span> 💎 V8</header>
+<header>PRIVATE <span>CHATS</span> 💎 V8.1</header>
 
-<!-- AUTH -->
 <div id="authBox" class="card">
 <h2>Welcome Back</h2>
 <p>Real Chats + Real Calls like WhatsApp</p>
@@ -39,7 +38,6 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;backgroun
 <p id="authMsg"></p>
 </div>
 
-<!-- APP -->
 <div id="appBox" class="hidden">
 <div class="card">
 <b id="myEmail"></b> <span class="badge">💎 DIAMOND</span>
@@ -53,7 +51,6 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;backgroun
 <button onclick="showTab('friends')">+ Add Friend</button>
 </div>
 
-<!-- FRIENDS -->
 <div id="tab-friends" class="card hidden">
 <h3>Add Friend by Email</h3>
 <input id="friendEmail" placeholder="Friend's email - e.g thabo@gmail.com">
@@ -61,7 +58,6 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;backgroun
 <div id="friendList"></div>
 </div>
 
-<!-- CHATS -->
 <div id="tab-chats" class="card">
 <h3>Chats</h3>
 <div id="chatFriends"></div>
@@ -73,7 +69,6 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;backgroun
 </div>
 </div>
 
-<!-- CALLS -->
 <div id="tab-calls" class="card hidden">
 <h3>Wake Up Calls - Real Calls</h3>
 <p>Pick a friend to call. Their phone will ring even if app is closed (if they allow notifications).</p>
@@ -95,7 +90,7 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;backgroun
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, query, where, onSnapshot, orderBy, serverTimestamp, doc, setDoc, getDoc, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, query, where, onSnapshot, serverTimestamp, doc, setDoc, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCTeosLIvoMvpGrN_ECchXY4DFKZpf8jck",
@@ -110,7 +105,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-let me=null, friends=[], currentChat=null, currentCallId=null, pc=null, localStream=null, unsubscribeMsg=null, unsubscribeCall=null;
+let me=null, friends=[], currentChat=null, currentCallId=null, pc=null, localStream=null, unsubscribeMsg=null;
 
 window.register=async()=>{ try{ await createUserWithEmailAndPassword(auth, email.value, pass.value); }catch(e){ authMsg.innerText=e.message; } }
 window.login=async()=>{ try{ await signInWithEmailAndPassword(auth, email.value, pass.value); }catch(e){ authMsg.innerText=e.message; } }
@@ -124,19 +119,17 @@ onAuthStateChanged(auth, async(u)=>{
 
 window.showTab=(t)=>{ ['chats','calls','friends'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden')); document.getElementById('tab-'+t).classList.remove('hidden'); }
 
-// FRIENDS - stored in Firestore collection friends: {owner, friendEmail}
 window.addFriend=async()=>{
   const f=friendEmail.value.trim().toLowerCase();
   if(!f) return alert('Type friend email');
-  await addDoc(collection(db,'friends'),{owner:me.email, friendEmail:f, createdAt:serverTimestamp()});
+  await addDoc(collection(db,'friends'),{owner:me.email.toLowerCase(), friendEmail:f, createdAt:serverTimestamp()});
   friendEmail.value=''; loadFriends();
 }
 async function loadFriends(){
-  const q=query(collection(db,'friends'), where('owner','==',me.email));
+  const q=query(collection(db,'friends'), where('owner','==',me.email.toLowerCase()));
   const snap=await getDocs(q);
   friends=snap.docs.map(d=>d.data().friendEmail);
-  // also add people who added me
-  const q2=query(collection(db,'friends'), where('friendEmail','==',me.email));
+  const q2=query(collection(db,'friends'), where('friendEmail','==',me.email.toLowerCase()));
   const snap2=await getDocs(q2);
   snap2.docs.forEach(d=>{ if(!friends.includes(d.data().owner)) friends.push(d.data().owner); });
   friendList.innerHTML=friends.map(f=>`<div class="friend"><span>${f}</span></div>`).join('') || 'No friends yet';
@@ -144,25 +137,27 @@ async function loadFriends(){
   callFriends.innerHTML=friends.map(f=>`<div class="friend"><span>${f}</span><button onclick="startCall('${f}')">📞 Voice</button><button onclick="startCall('${f}',true)">🎥 Video</button></div>`).join('') || 'Add a friend to call';
 }
 
-// MESSAGES - chatId = sorted emails joined
-function chatIdFor(other){ return [me.email, other].sort().join('__'); }
+function chatIdFor(other){ return [me.email.toLowerCase().trim(), other.toLowerCase().trim()].sort().join('__'); }
+
 window.openChat=(other)=>{
-  currentChat=other; chattingWith.innerText='Chatting with '+other; chatBox.classList.remove('hidden');
+  currentChat=other.toLowerCase().trim(); chattingWith.innerText='Chatting with '+currentChat; chatBox.classList.remove('hidden');
   if(unsubscribeMsg) unsubscribeMsg();
-  const q=query(collection(db,'messages'), where('chatId','==',chatIdFor(other)), orderBy('createdAt'));
+  const q=query(collection(db,'messages'), where('chatId','==',chatIdFor(currentChat)));
   unsubscribeMsg=onSnapshot(q, snap=>{
+    let msgs=[];
+    snap.forEach(d=>{ msgs.push(d.data()); });
+    msgs.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
     messages.innerHTML='';
-    snap.forEach(d=>{ const m=d.data(); const div=document.createElement('div'); div.className='msg '+(m.sender===me.email?'me':'other'); div.innerText=m.text; messages.appendChild(div); });
+    msgs.forEach(m=>{ const div=document.createElement('div'); div.className='msg '+(m.sender.toLowerCase()===me.email.toLowerCase()?'me':'other'); div.innerText=m.text; messages.appendChild(div); });
     messages.scrollTop=messages.scrollHeight;
-  });
+  }, (err)=>{ alert('Chat error: '+err.message); });
 }
 window.sendMsg=async()=>{
   if(!currentChat || !msgInput.value) return;
-  await addDoc(collection(db,'messages'),{chatId:chatIdFor(currentChat), sender:me.email, receiver:currentChat, text:msgInput.value, createdAt:serverTimestamp()});
-  msgInput.value='';
+  const txt=msgInput.value; msgInput.value='';
+  await addDoc(collection(db,'messages'),{chatId:chatIdFor(currentChat), sender:me.email.toLowerCase(), receiver:currentChat, text:txt, createdAt:Date.now()});
 }
 
-// CALLS - WebRTC signalling via Firestore collection calls
 async function setupPC(callId){
   pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
   localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
@@ -179,12 +174,10 @@ window.startCall=async(other,isVideo=false)=>{
   await setupPC(callRef.id);
   const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
   await setDoc(doc(db,'calls',callRef.id),{offer:{type:offer.type,sdp:offer.sdp}}, {merge:true});
-  // listen for answer
   onSnapshot(doc(db,'calls',callRef.id), async snap=>{
     const data=snap.data(); if(data?.answer && !pc.currentRemoteDescription){ await pc.setRemoteDescription(new RTCSessionDescription(data.answer)); callStatus.innerText='Connected!'; }
     if(data?.status==='ended'){ endCall(); }
   });
-  // listen for candidates
   onSnapshot(collection(db,'calls',callRef.id,'candidates'), snap=>{ snap.docChanges().forEach(async ch=>{ if(ch.type==='added'){ const c=ch.doc.data(); if(c.from!==me.email){ try{ await pc.addIceCandidate(new RTCIceCandidate(c.candidate)); }catch(e){} } } }); });
 }
 function listenForCalls(){
