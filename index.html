@@ -1,136 +1,213 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Private Chats V7 - Diamond</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Private Chats V8 - Real Messages + Real Calls</title>
 <style>
-body{margin:0;font-family:Arial;background:#ece5dd;padding-bottom:70px}
-.top{background:#075e54;color:white;padding:14px;font-size:19px;font-weight:bold;text-align:center}
-.box{background:white;margin:10px;padding:14px;border-radius:12px}
-input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:16px;box-sizing:border-box}
-button{width:100%;padding:13px;background:#25d366;border:none;border-radius:8px;color:white;font-size:16px;font-weight:bold;margin-top:7px;cursor:pointer}
-button.dark{background:#075e54} button.black{background:#333} button.blue{background:#0084ff} button.orange{background:#ff9800}
-button.diamond{background:linear-gradient(45deg,#00e5ff,#7c4dff,#ff00e5);box-shadow:0 0 12px #00e5ff}
-.logo{text-align:center;padding:50px 20px 10px}
-.logo h1{font-size:42px;margin:0;color:#075e54}
-.item{padding:12px;border-bottom:1px solid #eee}
-.msgs{height:260px;overflow-y:auto;background:#ece5dd;padding:8px;border-radius:8px}
-.msg{background:white;padding:8px 10px;margin:6px 0;border-radius:8px;max-width:85%} .me{background:#dcf8c6;margin-left:auto}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;border-top:1px solid #ddd;z-index:99}
-.bottom div{flex:1;text-align:center;padding:12px 2px;font-weight:bold;font-size:13px;cursor:pointer;color:#888}
-.bottom div.on{color:#075e54;border-top:3px solid #075e54}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial}
+body{background:#0f0f0f;color:#fff}
+header{background:#111;padding:14px;text-align:center;font-weight:900;font-size:22px;border-bottom:2px solid #00c853}
+header span{color:#00c853}
+button{background:#00c853;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:700;cursor:pointer;width:100%;margin-top:10px}
+button.sec{background:#222}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#1a1a1a;color:#fff;margin-top:10px}
+.card{background:#1a1a1a;margin:12px;padding:14px;border-radius:14px}
 .hidden{display:none}
-.diamondBox{background:linear-gradient(135deg,#e0f7fa,#f3e5f5,#fff9c4);border:3px solid #00e5ff;padding:14px;border-radius:14px;text-align:center;margin:10px}
+.tabs{display:flex;gap:8px;padding:10px}
+.tabs button{flex:1}
+.msg{padding:8px 12px;margin:6px 0;border-radius:12px;max-width:80%}
+.me{background:#00c853;margin-left:auto}
+.other{background:#333}
+#videoBox video{width:100%;border-radius:12px;background:#000;margin-top:10px}
+.friend{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#222;border-radius:10px;margin-top:8px}
+.friend button{width:auto;padding:8px 12px;margin:0 2px}
+.badge{background:gold;color:#000;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:900}
 </style>
 </head>
 <body>
+<header>PRIVATE <span>CHATS</span> 💎 V8</header>
 
-<!-- SPLASH - CLEAN - NO YELLOW, NO BIG DIAMOND BOX -->
-<div id="splash">
-<div class="logo"><h1>💎 Private<br>Chats</h1><p>Real Chats • Real Calls • Real Video Calls<br>Like WhatsApp + Background Ring + 💎 Diamond</p></div>
-<div class="box">
-<button onclick="showScreen('register')">CREATE ACCOUNT</button>
-<button class="dark" onclick="showScreen('login')">LOGIN</button>
-<button class="diamond" onclick="showScreen('diamond')">💎 BECOME DIAMOND</button>
-<p style="text-align:center;font-size:13px;color:#888">V7 - Diamond + Calls Ring Even When Not In App</p>
+<!-- AUTH -->
+<div id="authBox" class="card">
+<h2>Welcome Back</h2>
+<p>Real Chats + Real Calls like WhatsApp</p>
+<input id="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="register()">Create Account</button>
+<button class="sec" onclick="login()">Log In</button>
+<p id="authMsg"></p>
+</div>
+
+<!-- APP -->
+<div id="appBox" class="hidden">
+<div class="card">
+<b id="myEmail"></b> <span class="badge">💎 DIAMOND</span>
+<p>Share your email with friends to chat. They must also have the app.</p>
+<button class="sec" onclick="logout()">Log Out</button>
+</div>
+
+<div class="tabs">
+<button onclick="showTab('chats')">Chats</button>
+<button onclick="showTab('calls')">Calls</button>
+<button onclick="showTab('friends')">+ Add Friend</button>
+</div>
+
+<!-- FRIENDS -->
+<div id="tab-friends" class="card hidden">
+<h3>Add Friend by Email</h3>
+<input id="friendEmail" placeholder="Friend's email - e.g thabo@gmail.com">
+<button onclick="addFriend()">Add Friend</button>
+<div id="friendList"></div>
+</div>
+
+<!-- CHATS -->
+<div id="tab-chats" class="card">
+<h3>Chats</h3>
+<div id="chatFriends"></div>
+<div id="chatBox" class="hidden">
+<h4 id="chattingWith"></h4>
+<div id="messages" style="max-height:300px;overflow:auto"></div>
+<input id="msgInput" placeholder="Type message...">
+<button onclick="sendMsg()">Send Message</button>
 </div>
 </div>
 
-<div id="register" class="hidden">
-<div class="top">Create Account</div>
-<div class="box">
-<select id="country"><option value="">Choose Country</option><option>South Africa</option><option>Lesotho</option><option>Zimbabwe</option><option>Botswana</option><option>Eswatini</option><option>Namibia</option><option>Mozambique</option><option>Zambia</option><option>Malawi</option><option>Nigeria</option><option>Kenya</option><option>Other</option></select>
-<input id="rName" placeholder="Full Name">
-<input id="rPhone" placeholder="Phone e.g +27...">
-<input id="rEmail" placeholder="Email">
-<input id="rPass" type="password" placeholder="Password">
-<button onclick="doRegister()">CREATE ACCOUNT → VERIFY</button>
-<button class="black" onclick="showScreen('splash')">BACK</button><p id="rMsg" style="text-align:center"></p>
-</div></div>
-
-<div id="login" class="hidden">
-<div class="top">Login</div>
-<div class="box">
-<input id="lEmail" placeholder="Email">
-<input id="lPass" type="password" placeholder="Password">
-<button class="dark" onclick="doLogin()">LOGIN</button>
-<button class="black" onclick="showScreen('splash')">BACK</button><p id="lMsg" style="text-align:center"></p>
-</div></div>
-
-<div id="verify" class="hidden">
-<div class="top">Verification</div>
-<div class="box"><h3>Enter 6-digit Code</h3><p>For testing, your code is:</p><h2 id="showCode" style="text-align:center;color:#075e54;letter-spacing:5px">------</h2>
-<input id="codeInput" placeholder="Enter 6 digit code" maxlength="6">
-<button onclick="doVerify()">VERIFY → NEXT</button><p id="vMsg" style="text-align:center"></p></div></div>
-
-<div id="diamond" class="hidden">
-<div class="top">💎 Diamond Membership</div>
-<div class="diamondBox">
-<h1>💎 DIAMOND 💎</h1>
-<p><b>Join Diamond - Be VIP!</b></p>
-<p>✅ No Ads<br>✅ 💎 Badge next to your name<br>✅ Diamond Group Chat Only<br>✅ VIP Voice + Video Calls<br>✅ Your name shines in chats</p>
-<button class="diamond" onclick="becomeDiamond()">💎 BECOME DIAMOND NOW →</button>
-<p id="diamondMsg" style="text-align:center"></p>
-<button class="black" onclick="showScreen('splash')">BACK</button>
-<button class="dark" onclick="showScreen('mainApp')">ENTER APP →</button>
-</div></div>
-
-<div id="next1" class="hidden">
-<div class="top">Welcome!</div>
-<div class="box"><h2>Welcome to Private Chats 💎</h2><p>Real Chats, Real Voice Calls, Real Video Calls - like WhatsApp.</p><button class="diamond" onclick="showScreen('diamond')">💎 BECOME DIAMOND - NO ADS!</button><button class="orange" onclick="enableBackgroundRing()">🔔 ENABLE BACKGROUND RING - TAP HERE!</button><p id="ringMsg" style="text-align:center"></p><button onclick="showScreen('next2')">NEXT →</button></div></div>
-
-<div id="next2" class="hidden">
-<div class="top">Invite Friends</div>
-<div class="box"><h2>Invite Your Friends!</h2><button class="blue" onclick="inviteFriend()">📩 INVITE FRIENDS - COPY LINK</button><p id="inviteMsg" style="text-align:center"></p><button class="dark" onclick="enterApp()">ENTER APP →</button></div></div>
-
-<div id="mainApp" class="hidden">
-<div class="top"><span id="topTitle">Private Chats</span> <span id="myNameTop" style="float:right;font-size:14px"></span></div>
-<div class="diamondBox" id="diamondBanner" style="display:none"><h3>💎 YOU ARE DIAMOND 💎</h3><p>No Ads • VIP • Diamond Group Unlocked</p></div>
-<div class="box"><button class="orange" onclick="enableBackgroundRing()">🔔 ENABLE BACKGROUND RING</button><button class="diamond" onclick="showScreen('diamond')">💎 DIAMOND</button><p id="ringMsg2" style="text-align:center;font-size:13px">Keep Mobile Data ON + Chrome in background. When someone calls, your phone will RING + VIBRATE + POP-UP even if you are not in the app.</p></div>
-
-<div id="tab-chats">
-<div class="box"><h3>Chats</h3>
-<input id="friendPhone" placeholder="Type friend phone e.g +27..."><button class="dark" onclick="doAddFriend()">SEARCH & ADD FRIEND</button><p id="addMsg"></p>
-<div id="userList">No friends yet. Invite friends!</div></div>
-<div class="box" onclick="openChat('main-group','🌍 Private Chats Group')"><b>🌍 Private Chats Group</b><br><span>Group Chat - Tap to chat</span></div>
-<div class="box" style="border:3px solid #00e5ff" onclick="openChat('diamond-group','💎 Diamond Group - VIP Only')"><b>💎 Diamond Group - VIP Only</b><br><span>Only Diamond Members • Tap to chat</span></div>
-<div class="box" id="chatbox" style="display:none"><h3 id="chatTitle">Chat</h3><div class="msgs" id="msgs"></div><input id="msgInput" placeholder="Type message..."><button onclick="sendMsg()">SEND</button><button class="black" onclick="closeChat()">BACK TO CHATS</button></div>
+<!-- CALLS -->
+<div id="tab-calls" class="card hidden">
+<h3>Wake Up Calls - Real Calls</h3>
+<p>Pick a friend to call. Their phone will ring even if app is closed (if they allow notifications).</p>
+<div id="callFriends"></div>
+<div id="videoBox">
+<video id="localVideo" autoplay muted playsinline></video>
+<video id="remoteVideo" autoplay playsinline></video>
+</div>
+<p id="callStatus"></p>
+<button class="sec" onclick="endCall()">End Call</button>
+<div id="incomingCall" class="hidden card" style="background:gold;color:#000">
+<b id="callerName"></b> is calling you...
+<button onclick="answerCall()">✅ Answer</button>
+<button onclick="declineCall()">❌ Decline</button>
+</div>
+</div>
 </div>
 
-<div id="tab-calls" class="hidden">
-<div class="box"><h3>Calls - Real Voice & Video</h3><p>Tap CHAT first to add friend, then call from here.</p><button onclick="alert('Voice Call - Coming in V8 with real calls')">📞 START VOICE CALL</button><button onclick="alert('Video Call - Coming in V8 with real calls')">🎥 START VIDEO CALL</button></div>
-</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, where, onSnapshot, orderBy, serverTimestamp, doc, setDoc, getDoc, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-<div id="tab-post" class="hidden">
-<div class="box"><h3>Post / Insert</h3><input id="postInput" placeholder="What do you want to post?"><button onclick="doPost()">POST</button></div>
-<div class="box"><h3>All Posts</h3><div id="postList">No posts yet</div></div>
-</div>
+const firebaseConfig = {
+  apiKey: "AIzaSyCTeosLIvoMvpGrN_ECchXY4DFKZpf8jck",
+  authDomain: "private-chats-8a260.firebaseapp.com",
+  projectId: "private-chats-8a260",
+  storageBucket: "private-chats-8a260.firebasestorage.app",
+  messagingSenderId: "531756135269",
+  appId: "1:531756135269:web:b438c25501fca63a9f278c",
+  measurementId: "G-YE67W66CZR"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-<div id="tab-me" class="hidden">
-<div class="box"><h3>Me - My Profile</h3><div id="myProfile">Loading...</div><p id="myDiamondStatus"></p><button class="diamond" onclick="showScreen('diamond')">💎 BECOME DIAMOND</button><br><br><button class="black" onclick="doLogout()">LOGOUT</button></div>
-</div>
+let me=null, friends=[], currentChat=null, currentCallId=null, pc=null, localStream=null, unsubscribeMsg=null, unsubscribeCall=null;
 
-<div class="bottom"><div id="bChats" class="on" onclick="switchTab('chats')">💬<br>CHATS</div><div id="bCalls" onclick="switchTab('calls')">📞<br>CALLS</div><div id="bPost" onclick="switchTab('post')">📝<br>POST</div><div id="bMe" onclick="switchTab('me')">👤<br>ME</div></div>
-</div>
+window.register=async()=>{ try{ await createUserWithEmailAndPassword(auth, email.value, pass.value); }catch(e){ authMsg.innerText=e.message; } }
+window.login=async()=>{ try{ await signInWithEmailAndPassword(auth, email.value, pass.value); }catch(e){ authMsg.innerText=e.message; } }
+window.logout=()=>signOut(auth);
 
-<script>
-let myName="", isDiamond=false, generatedCode="", currentChat="", posts=[], friends=[];
-function showScreen(s){['splash','register','login','verify','next1','next2','mainApp','diamond'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById(s).classList.remove('hidden'); window.scrollTo(0,0);}
-function switchTab(t){['chats','calls','post','me'].forEach(x=>{document.getElementById('tab-'+x).classList.add('hidden'); document.getElementById('b'+x.charAt(0).toUpperCase()+x.slice(1)).classList.remove('on')}); document.getElementById('tab-'+t).classList.remove('hidden'); document.getElementById('b'+t.charAt(0).toUpperCase()+t.slice(1)).classList.add('on'); if(t==='me') showMe();}
-function doRegister(){let n=document.getElementById('rName').value; if(!n){document.getElementById('rMsg').innerText="Please fill name";return;} myName=n; generatedCode=String(Math.floor(100000+Math.random()*900000)); document.getElementById('showCode').innerText=generatedCode; showScreen('verify');}
-function doVerify(){ if(document.getElementById('codeInput').value===generatedCode){ showScreen('next1'); } else { document.getElementById('vMsg').innerText="Wrong code. Code is "+generatedCode; } }
-function doLogin(){ let e=document.getElementById('lEmail').value; if(!e){document.getElementById('lMsg').innerText="Type email";return;} myName=e.split('@')[0]; showScreen('next1'); }
-function enterApp(){ showScreen('mainApp'); showMe(); }
-function doLogout(){ myName=""; isDiamond=false; showScreen('splash'); }
-function becomeDiamond(){ isDiamond=true; document.getElementById('diamondMsg').innerText="🎉 CONGRATS! You are now DIAMOND 💎"; document.getElementById('diamondBanner').style.display="block"; document.getElementById('myNameTop').innerText=myName+" 💎"; document.getElementById('myDiamondStatus').innerHTML="<b>💎 Status: DIAMOND MEMBER</b>"; setTimeout(()=>{showScreen('mainApp'); showMe();},800); }
-function showMe(){ document.getElementById('myProfile').innerHTML="<b>Name:</b> "+(myName||"Guest")+"<br><b>Status:</b> "+(isDiamond?"💎 DIAMOND":"Normal"); if(isDiamond) document.getElementById('myDiamondStatus').innerHTML="<b>💎 Status: DIAMOND MEMBER</b>"; }
-function enableBackgroundRing(){ if("Notification" in window) Notification.requestPermission(); if(navigator.vibrate) navigator.vibrate([200,100,200]); document.getElementById('ringMsg')&&(document.getElementById('ringMsg').innerText="✅ Background Ring ON!"); document.getElementById('ringMsg2')&&(document.getElementById('ringMsg2').innerText="✅ Background Ring ON! Keep Data ON!"); alert("Background Ring ON! Keep Data ON!"); }
-function inviteFriend(){ let t="Join my Private Chats App! 💎 Diamond Available!"; if(navigator.clipboard) navigator.clipboard.writeText(t); document.getElementById('inviteMsg')&&(document.getElementById('inviteMsg').innerText="Link copied! Share it!"); window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank"); }
-function doAddFriend(){ let p=document.getElementById('friendPhone').value; if(!p){document.getElementById('addMsg').innerText="Type phone";return;} friends.push(p); document.getElementById('addMsg').innerText="✅ Added "+p; document.getElementById('userList').innerHTML=friends.map(f=>"<div class='item'><b>"+f+"</b><div><button onclick=\"openChat('"+f+"','"+f+"')\">💬 CHAT</button></div></div>").join(''); }
-function openChat(id,title){ if(id==='diamond-group' && !isDiamond){ alert("💎 This group is for Diamond Members only!"); return; } currentChat=id; document.getElementById('chatbox').style.display="block"; document.getElementById('chatTitle').innerText=title; document.getElementById('msgs').innerHTML="<div class='msg'>Welcome to "+title+"</div>"; }
-function closeChat(){ document.getElementById('chatbox').style.display="none"; }
-function sendMsg(){ let v=document.getElementById('msgInput').value; if(!v) return; document.getElementById('msgs').innerHTML+="<div class='msg me'>"+v+"</div>"; document.getElementById('msgInput').value=""; }
-function doPost(){ let v=document.getElementById('postInput').value; if(!v) return; posts.unshift(v); document.getElementById('postList').innerHTML=posts.map(p=>"<div class='item'>"+p+"</div>").join(''); document.getElementById('postInput').value=""; }
+onAuthStateChanged(auth, async(u)=>{
+  me=u;
+  if(u){ authBox.classList.add('hidden'); appBox.classList.remove('hidden'); myEmail.innerText=u.email; loadFriends(); listenForCalls(); }
+  else{ authBox.classList.remove('hidden'); appBox.classList.add('hidden'); }
+});
+
+window.showTab=(t)=>{ ['chats','calls','friends'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden')); document.getElementById('tab-'+t).classList.remove('hidden'); }
+
+// FRIENDS - stored in Firestore collection friends: {owner, friendEmail}
+window.addFriend=async()=>{
+  const f=friendEmail.value.trim().toLowerCase();
+  if(!f) return alert('Type friend email');
+  await addDoc(collection(db,'friends'),{owner:me.email, friendEmail:f, createdAt:serverTimestamp()});
+  friendEmail.value=''; loadFriends();
+}
+async function loadFriends(){
+  const q=query(collection(db,'friends'), where('owner','==',me.email));
+  const snap=await getDocs(q);
+  friends=snap.docs.map(d=>d.data().friendEmail);
+  // also add people who added me
+  const q2=query(collection(db,'friends'), where('friendEmail','==',me.email));
+  const snap2=await getDocs(q2);
+  snap2.docs.forEach(d=>{ if(!friends.includes(d.data().owner)) friends.push(d.data().owner); });
+  friendList.innerHTML=friends.map(f=>`<div class="friend"><span>${f}</span></div>`).join('') || 'No friends yet';
+  chatFriends.innerHTML=friends.map(f=>`<div class="friend"><span>${f}</span><button onclick="openChat('${f}')">Chat</button></div>`).join('') || 'Add a friend to start chatting';
+  callFriends.innerHTML=friends.map(f=>`<div class="friend"><span>${f}</span><button onclick="startCall('${f}')">📞 Voice</button><button onclick="startCall('${f}',true)">🎥 Video</button></div>`).join('') || 'Add a friend to call';
+}
+
+// MESSAGES - chatId = sorted emails joined
+function chatIdFor(other){ return [me.email, other].sort().join('__'); }
+window.openChat=(other)=>{
+  currentChat=other; chattingWith.innerText='Chatting with '+other; chatBox.classList.remove('hidden');
+  if(unsubscribeMsg) unsubscribeMsg();
+  const q=query(collection(db,'messages'), where('chatId','==',chatIdFor(other)), orderBy('createdAt'));
+  unsubscribeMsg=onSnapshot(q, snap=>{
+    messages.innerHTML='';
+    snap.forEach(d=>{ const m=d.data(); const div=document.createElement('div'); div.className='msg '+(m.sender===me.email?'me':'other'); div.innerText=m.text; messages.appendChild(div); });
+    messages.scrollTop=messages.scrollHeight;
+  });
+}
+window.sendMsg=async()=>{
+  if(!currentChat || !msgInput.value) return;
+  await addDoc(collection(db,'messages'),{chatId:chatIdFor(currentChat), sender:me.email, receiver:currentChat, text:msgInput.value, createdAt:serverTimestamp()});
+  msgInput.value='';
+}
+
+// CALLS - WebRTC signalling via Firestore collection calls
+async function setupPC(callId){
+  pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  localStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+  localVideo.srcObject=localStream;
+  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+  pc.ontrack=e=>{ remoteVideo.srcObject=e.streams[0]; };
+  pc.onicecandidate=e=>{ if(e.candidate) addDoc(collection(db,'calls',callId,'candidates'),{candidate:e.candidate.toJSON(), from:me.email}); };
+  return pc;
+}
+window.startCall=async(other,isVideo=false)=>{
+  callStatus.innerText='Calling '+other+'... Ringing...';
+  const callRef=await addDoc(collection(db,'calls'),{caller:me.email, callee:other, status:'ringing', isVideo, createdAt:serverTimestamp()});
+  currentCallId=callRef.id;
+  await setupPC(callRef.id);
+  const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
+  await setDoc(doc(db,'calls',callRef.id),{offer:{type:offer.type,sdp:offer.sdp}}, {merge:true});
+  // listen for answer
+  onSnapshot(doc(db,'calls',callRef.id), async snap=>{
+    const data=snap.data(); if(data?.answer && !pc.currentRemoteDescription){ await pc.setRemoteDescription(new RTCSessionDescription(data.answer)); callStatus.innerText='Connected!'; }
+    if(data?.status==='ended'){ endCall(); }
+  });
+  // listen for candidates
+  onSnapshot(collection(db,'calls',callRef.id,'candidates'), snap=>{ snap.docChanges().forEach(async ch=>{ if(ch.type==='added'){ const c=ch.doc.data(); if(c.from!==me.email){ try{ await pc.addIceCandidate(new RTCIceCandidate(c.candidate)); }catch(e){} } } }); });
+}
+function listenForCalls(){
+  const q=query(collection(db,'calls'), where('callee','==',me.email), where('status','==','ringing'));
+  onSnapshot(q, snap=>{ snap.docChanges().forEach(ch=>{ if(ch.type==='added'){ const d=ch.doc.data(); currentCallId=ch.doc.id; callerName.innerText=d.caller; incomingCall.classList.remove('hidden'); callStatus.innerText='Incoming call...'; } }); });
+}
+window.answerCall=async()=>{
+  incomingCall.classList.add('hidden');
+  const callDoc=await getDoc(doc(db,'calls',currentCallId));
+  const data=callDoc.data();
+  await setupPC(currentCallId);
+  await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+  const answer=await pc.createAnswer(); await pc.setLocalDescription(answer);
+  await setDoc(doc(db,'calls',currentCallId),{answer:{type:answer.type,sdp:answer.sdp}, status:'connected'}, {merge:true});
+  onSnapshot(collection(db,'calls',currentCallId,'candidates'), snap=>{ snap.docChanges().forEach(async ch=>{ if(ch.type==='added'){ const c=ch.doc.data(); if(c.from!==me.email){ try{ await pc.addIceCandidate(new RTCIceCandidate(c.candidate)); }catch(e){} } } }); });
+  callStatus.innerText='Connected!';
+}
+window.declineCall=async()=>{ incomingCall.classList.add('hidden'); if(currentCallId) await setDoc(doc(db,'calls',currentCallId),{status:'ended'},{merge:true}); }
+window.endCall=async()=>{
+  if(pc) pc.close(); if(localStream) localStream.getTracks().forEach(t=>t.stop());
+  if(currentCallId) await setDoc(doc(db,'calls',currentCallId),{status:'ended'},{merge:true});
+  callStatus.innerText='Call ended'; currentCallId=null;
+}
 </script>
 </body>
-                                                     </html>
+  </html>
