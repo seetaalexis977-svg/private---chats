@@ -14,7 +14,7 @@ button.sec{background:#222}
 button.back{background:#333}
 input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#1a1a1a;color:#fff;margin-top:10px}
 .card{background:#1a1a1a;margin:12px;padding:14px;border-radius:14px}
-.hidden{display:none}
+.hidden{display:none !important}
 .msg{padding:8px 12px;margin:6px 0;border-radius:12px;max-width:80%;word-break:break-word}
 .me{background:#00c853;margin-left:auto}
 .other{background:#333}
@@ -39,53 +39,47 @@ input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px soli
 <body>
 <header>VISION <span>9</span> 💎</header>
 
-<!-- ============ WELCOME ============ -->
 <div id="welcomeBox" class="card">
 <h2>Welcome to Private Chats 💎</h2>
 <p>Real Chats + Real Wake Up Calls</p>
-<button onclick="showCreate()">Create Account</button>
-<button class="sec" onclick="showLogin()">Log In</button>
+<button id="btnShowCreate">Create Account</button>
+<button id="btnShowLogin" class="sec">Log In</button>
 </div>
 
-<!-- ============ LOGIN: NUMBER OR EMAIL + PASSWORD ONLY ============ -->
 <div id="loginBox" class="card hidden">
 <h2>Log In</h2>
 <p class="small">Use your Number OR Email + Password only</p>
-<input id="loginId" placeholder="Phone number e.g +266 50000000 OR Email">
+<input id="loginId" placeholder="Phone e.g +266 50000000 OR Email">
 <input id="loginPass" type="password" placeholder="Password">
-<button onclick="login()">Log In</button>
-<button class="back" onclick="backToWelcome()">← Back</button>
+<button id="btnLogin">Log In</button>
+<button id="btnLoginBack" class="back">← Back</button>
 <p id="loginMsg"></p>
 </div>
 
-<!-- ============ CREATE ACCOUNT - STEP BY STEP ============ -->
 <div id="signupBox" class="card hidden">
 <h2>Create Account</h2>
 <div class="stepBar"><div id="stepFill"></div></div>
 <p class="small" id="stepText">Step 1 of 5: Your Name</p>
 
-<!-- STEP 1: NAME -->
 <div id="step1">
 <input id="regName" placeholder="Your Name - e.g Thabo">
-<button onclick="goStep(2)">Next →</button>
-<button class="back" onclick="backToWelcome()">← Back</button>
+<button id="btnStep1Next">Next →</button>
+<button id="btnStep1Back" class="back">← Back</button>
 </div>
 
-<!-- STEP 2: SURNAME + EMAIL + DOB -->
 <div id="step2" class="hidden">
 <input id="regSurname" placeholder="Surname - e.g Molefe">
 <input id="regEmail" placeholder="Email - e.g thabo@gmail.com">
 <label class="small">Date of Birth</label>
 <input id="regDob" type="date">
 <input id="regPass" type="password" placeholder="Create Password">
-<button onclick="goStep(3)">Next →</button>
-<button class="back" onclick="goStep(1)">← Back</button>
+<button id="btnStep2Next">Next →</button>
+<button id="btnStep2Back" class="back">← Back</button>
 </div>
 
-<!-- STEP 3: COUNTRY + PHONE -->
 <div id="step3" class="hidden">
 <label class="small">Choose Country - code will change automatically</label>
-<select id="regCountry" onchange="updateCode()">
+<select id="regCountry">
 <option value="Lesotho|LSL|M|+266">🇱🇸 Lesotho</option>
 <option value="South Africa|ZAR|R|+27">🇿🇦 South Africa</option>
 <option value="Botswana|BWP|P|+267">🇧🇼 Botswana</option>
@@ -99,51 +93,48 @@ input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px soli
 <input id="countryCode" value="+266" readonly>
 <input id="regPhone" placeholder="Phone number - e.g 50000000" type="tel">
 </div>
-<p class="small">Full number will be: <b id="fullNumberPreview">+266 ...</b></p>
-<button onclick="sendSMSCode()">Next → Send SMS Code</button>
-<button class="back" onclick="goStep(2)">← Back</button>
+<p class="small">Full number: <b id="fullNumberPreview">+266 ...</b></p>
+<button id="btnStep3Next">Next → Send SMS Code</button>
+<button id="btnStep3Back" class="back">← Back</button>
 </div>
 
-<!-- STEP 4: SMS VERIFICATION -->
 <div id="step4" class="hidden">
 <p>We sent SMS code to <b id="sentToNumber"></b></p>
-<p class="small">TEST MODE: Use code <b>123456</b> for now. Real SMS will work after Play Store setup in Jan.</p>
+<p class="small">TEST MODE: Use code <b>123456</b>. Real SMS in Jan.</p>
 <input id="smsCode" placeholder="Enter 6-digit SMS Code" maxlength="6">
-<button onclick="verifySMS()">Verify →</button>
-<button class="sec" onclick="sendSMSCode()">Resend Code</button>
-<button class="back" onclick="goStep(3)">← Back</button>
+<button id="btnVerify">Verify →</button>
+<button id="btnResend" class="sec">Resend Code</button>
+<button id="btnStep4Back" class="back">← Back</button>
 </div>
 
-<!-- STEP 5: PROFILE + BIO + USERNAME -->
 <div id="step5" class="hidden">
 <div class="profilePic" id="picPreview">👤</div>
-<input type="file" id="profileFile" accept="image/*" onchange="previewPic(event)">
+<input type="file" id="profileFile" accept="image/*">
 <input id="regUsername" placeholder="Username - e.g @thabo_9">
-<textarea id="regBio" placeholder="Your Bio - e.g I love wake up calls 😎" rows="3"></textarea>
-<button onclick="finishSignup()">Finish - Enter Vision 9 ✅</button>
+<textarea id="regBio" placeholder="Your Bio" rows="3"></textarea>
+<button id="btnFinish">Finish - Enter Vision 9 ✅</button>
 </div>
 <p id="signupMsg"></p>
 </div>
 
-<!-- ============ APP ============ -->
 <div id="appBox" class="hidden">
 <div class="card">
 <b id="myEmail"></b> <span class="badge">💎 VISION 9</span>
-<p class="small">👤 <span id="myName"></span> | @<span id="myUsername"></span></p>
+<p class="small">👤 <span id="myName"></span> | <span id="myUsername"></span></p>
 <p class="small">Country: <span id="myCountry"></span> | Currency: <span id="myCurrency"></span> | 📞 <span id="myPhone"></span></p>
-<button class="sec" onclick="logout()">Log Out</button>
+<button id="btnLogoutTop" class="sec">Log Out</button>
 </div>
 
 <div id="tab-chats" class="card">
 <h3>Chats</h3>
 <input id="friendEmail" placeholder="Add friend by email or phone">
-<button onclick="addFriend()">+ Add Friend</button>
+<button id="btnAddFriend">+ Add Friend</button>
 <div id="chatFriends"></div>
 <div id="chatBox" class="hidden">
 <h4 id="chattingWith"></h4>
 <div id="messages" style="max-height:300px;overflow:auto"></div>
 <input id="msgInput" placeholder="Type message...">
-<button onclick="sendMsg()">Send Message</button>
+<button id="btnSendMsg">Send Message</button>
 </div>
 </div>
 
@@ -152,8 +143,8 @@ input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px soli
 <div id="callFriends"></div>
 <div id="videoBox"><video id="localVideo" autoplay muted playsinline></video><video id="remoteVideo" autoplay playsinline></video></div>
 <p id="callStatus"></p>
-<button class="sec" onclick="endCall()">End Call</button>
-<div id="incomingCall" class="hidden card" style="background:gold;color:#000"><b id="callerName"></b> is calling you...<button onclick="answerCall()">✅ Answer</button><button onclick="declineCall()">❌ Decline</button></div>
+<button id="btnEndCall" class="sec">End Call</button>
+<div id="incomingCall" class="hidden card" style="background:gold;color:#000"><b id="callerName"></b> is calling you...<br><button id="btnAnswer">✅ Answer</button><button id="btnDecline">❌ Decline</button></div>
 </div>
 
 <div id="tab-bundles" class="card hidden">
@@ -165,7 +156,7 @@ input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px soli
 <div id="tab-posts" class="card hidden">
 <h3>Posts 📝</h3>
 <input id="postInput" placeholder="What's on your mind?">
-<button onclick="createPost()">Post</button>
+<button id="btnPost">Post</button>
 <div id="postsList"></div>
 </div>
 
@@ -183,11 +174,11 @@ input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px soli
 </div>
 
 <div id="bottomNav" class="bottomNav hidden">
-<button id="nav-chats" class="active" onclick="showTab('chats')">💬 Chats</button>
-<button id="nav-calls" onclick="showTab('calls')">📞 Calls</button>
-<button id="nav-bundles" onclick="showTab('bundles')">🔥 Bundles</button>
-<button id="nav-posts" onclick="showTab('posts')">📝 Posts</button>
-<button id="nav-profile" onclick="showTab('profile')">👤 Profile</button>
+<button id="nav-chats" class="active">💬 Chats</button>
+<button id="nav-calls">📞 Calls</button>
+<button id="nav-bundles">🔥 Bundles</button>
+<button id="nav-posts">📝 Posts</button>
+<button id="nav-profile">👤 Profile</button>
 </div>
 
 <script type="module">
@@ -195,6 +186,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, addDoc, query, where, onSnapshot, serverTimestamp, doc, setDoc, getDoc, getDocs, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+const $ = (id)=>document.getElementById(id);
 const firebaseConfig = {
   apiKey: "AIzaSyCTeosLIvoMvpGrN_ECchXY4DFKZpf8jck",
   authDomain: "private-chats-8a260.firebaseapp.com",
@@ -220,151 +212,159 @@ const BASE_BUNDLES = [
 ];
 function renderBundles(){
   const rate = BUNDLE_RATES[myProfile.currencyCode] || 1;
-  const sym = BUNDLE_SYMBOLS[myProfile.currencyCode] || myProfile.currencySymbol;
-  document.getElementById('bundleCurrency').innerText = sym + " ("+myProfile.currencyCode+")";
-  document.getElementById('bundleCountry').innerText = myProfile.country;
-  document.getElementById('bundlesList').innerHTML = BASE_BUNDLES.map(b=>{
+  const sym = BUNDLE_SYMBOLS[myProfile.currencyCode] || myProfile.currencySymbol || "M";
+  $("bundleCurrency").innerText = sym + " ("+myProfile.currencyCode+")";
+  $("bundleCountry").innerText = myProfile.country;
+  $("bundlesList").innerHTML = BASE_BUNDLES.map(b=>{
     let p = Math.round(b.price * rate);
-    return `<div class="bundle"><b>${b.name}</b><br><span>${b.calls} Calls - ${sym}${p}</span><br><button onclick="alert('Buy ${b.name} for ${sym}${p} - Payment in Jan launch')">Buy for ${sym}${p}</button></div>`;
+    return `<div class="bundle"><b>${b.name}</b><br><span>${b.calls} Calls - ${sym}${p}</span><br><button data-buy="${b.name}|${p}">Buy for ${sym}${p}</button></div>`;
   }).join('');
+  $("bundlesList").querySelectorAll("[data-buy]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const [n,pr]=btn.getAttribute("data-buy").split("|");
+      alert("Buy "+n+" for "+sym+pr+" - Payment in Jan launch");
+    });
+  });
 }
 
-// --- WELCOME / NAV ---
-window.showCreate=()=>{ welcomeBox.classList.add('hidden'); signupBox.classList.remove('hidden'); goStep(1); }
-window.showLogin=()=>{ welcomeBox.classList.add('hidden'); loginBox.classList.remove('hidden'); }
-window.backToWelcome=()=>{ welcomeBox.classList.remove('hidden'); loginBox.classList.add('hidden'); signupBox.classList.add('hidden'); }
-window.goStep=(n)=>{
-  [1,2,3,4,5].forEach(i=>document.getElementById('step'+i).classList.add('hidden'));
-  document.getElementById('step'+n).classList.remove('hidden');
+function goStep(n){
+  [1,2,3,4,5].forEach(i=>$("step"+i).classList.add("hidden"));
+  $("step"+n).classList.remove("hidden");
   const titles={1:"Step 1 of 5: Your Name",2:"Step 2 of 5: Surname + Email + Birthday",3:"Step 3 of 5: Country + Phone Number",4:"Step 4 of 5: SMS Verification",5:"Step 5 of 5: Profile + Bio + Username"};
-  document.getElementById('stepText').innerText=titles[n];
-  document.getElementById('stepFill').style.width=(n*20)+"%";
+  $("stepText").innerText=titles[n];
+  $("stepFill").style.width=(n*20)+"%";
 }
-window.updateCode=()=>{
-  const parts = regCountry.value.split('|');
-  countryCode.value = parts[3];
-  fullNumberPreview.innerText = parts[3] + " " + (regPhone.value||"..."); 
+function backToWelcome(){
+  $("welcomeBox").classList.remove("hidden");
+  $("loginBox").classList.add("hidden");
+  $("signupBox").classList.add("hidden");
 }
-regPhone?.addEventListener('input', updateCode);
-window.previewPic=(e)=>{
+function updateCode(){
+  const parts = $("regCountry").value.split("|");
+  $("countryCode").value = parts[3];
+  $("fullNumberPreview").innerText = parts[3] + " " + ($("regPhone").value||"...");
+}
+
+// ALL BUTTONS - addEventListener (this is the fix)
+$("btnShowCreate").addEventListener("click", ()=>{ $("welcomeBox").classList.add("hidden"); $("signupBox").classList.remove("hidden"); goStep(1); });
+$("btnShowLogin").addEventListener("click", ()=>{ $("welcomeBox").classList.add("hidden"); $("loginBox").classList.remove("hidden"); });
+$("btnLoginBack").addEventListener("click", backToWelcome);
+$("btnStep1Back").addEventListener("click", backToWelcome);
+$("btnStep1Next").addEventListener("click", ()=>{ if(!$("regName").value.trim()) return alert("Type your name first"); goStep(2); });
+$("btnStep2Back").addEventListener("click", ()=>goStep(1));
+$("btnStep2Next").addEventListener("click", ()=>{ if(!$("regSurname").value.trim()||!$("regEmail").value.trim()||!$("regDob").value||!$("regPass").value) return alert("Fill Surname, Email, Birthday and Password"); goStep(3); });
+$("btnStep3Back").addEventListener("click", ()=>goStep(2));
+$("btnStep3Next").addEventListener("click", sendSMSCode);
+$("btnStep4Back").addEventListener("click", ()=>goStep(3));
+$("btnVerify").addEventListener("click", verifySMS);
+$("btnResend").addEventListener("click", sendSMSCode);
+$("btnFinish").addEventListener("click", finishSignup);
+$("btnLogin").addEventListener("click", doLogin);
+$("btnLogoutTop").addEventListener("click", ()=>signOut(auth));
+$("btnAddFriend").addEventListener("click", addFriend);
+$("btnSendMsg").addEventListener("click", sendMsg);
+$("btnPost").addEventListener("click", createPost);
+$("btnEndCall").addEventListener("click", endCall);
+$("btnAnswer").addEventListener("click", answerCall);
+$("btnDecline").addEventListener("click", declineCall);
+$("regCountry").addEventListener("change", updateCode);
+$("regPhone").addEventListener("input", updateCode);
+$("profileFile").addEventListener("change", (e)=>{
   const f=e.target.files[0]; if(!f) return;
-  const r=new FileReader(); r.onload=()=>{ profilePicData=`<img src="${r.result}">`; picPreview.innerHTML=profilePicData; }; r.readAsDataURL(f);
-}
+  const r=new FileReader(); r.onload=()=>{ profilePicData=`<img src="${r.result}">`; $("picPreview").innerHTML=profilePicData; }; r.readAsDataURL(f);
+});
+$("nav-chats").addEventListener("click", ()=>showTab("chats"));
+$("nav-calls").addEventListener("click", ()=>showTab("calls"));
+$("nav-bundles").addEventListener("click", ()=>showTab("bundles"));
+$("nav-posts").addEventListener("click", ()=>showTab("posts"));
+$("nav-profile").addEventListener("click", ()=>showTab("profile"));
 
-// --- SMS (TEST MODE) ---
-window.sendSMSCode=()=>{
-  const parts = regCountry.value.split('|');
-  const full = parts[3] + regPhone.value.trim();
-  if(!regPhone.value.trim() || regPhone.value.trim().length < 7) return alert('Enter your phone number first');
-  tempUserData.country=parts[0]; tempUserData.currencyCode=parts[1]; tempUserData.currencySymbol=parts[2]; tempUserData.phone=full;
-  sentToNumber.innerText = full;
+function sendSMSCode(){
+  const parts = $("regCountry").value.split("|");
+  const full = parts[3] + $("regPhone").value.trim();
+  if(!$("regPhone").value.trim() || $("regPhone").value.trim().length < 7) return alert("Enter your phone number first");
+  tempUserData={ country:parts[0], currencyCode:parts[1], currencySymbol:parts[2], phone:full };
+  $("sentToNumber").innerText = full;
   goStep(4);
-  alert('TEST MODE: Your SMS code is 123456 (Real SMS comes after Play Store setup)');
+  alert("TEST MODE: Your SMS code is 123456");
 }
-window.verifySMS=()=>{
-  if(smsCode.value.trim()==="123456"){ goStep(5); }
-  else alert('Wrong code. In test use 123456');
+function verifySMS(){
+  if($("smsCode").value.trim()==="123456"){ goStep(5); }
+  else alert("Wrong code. In test use 123456");
 }
-
-// --- FINISH SIGNUP ---
-window.finishSignup=async()=>{
+async function finishSignup(){
   try{
-    const name=regName.value.trim(), surname=regSurname.value.trim(), emailV=regEmail.value.trim().toLowerCase(), dob=regDob.value, passV=regPass.value;
-    if(!name||!surname||!emailV||!dob||!passV) return alert('Fill Name, Surname, Email, Birthday and Password');
+    const name=$("regName").value.trim(), surname=$("regSurname").value.trim(), emailV=$("regEmail").value.trim().toLowerCase(), dob=$("regDob").value, passV=$("regPass").value;
+    if(!name||!surname||!emailV||!dob||!passV) return alert("Fill Name, Surname, Email, Birthday and Password");
+    $("signupMsg").innerText="Creating account... please wait...";
     const cred = await createUserWithEmailAndPassword(auth, emailV, passV);
-    const profile = {
-      name, surname, email:emailV, dob, username:(regUsername.value.trim()||"@"+name.toLowerCase()),
-      bio:regBio.value.trim()||"", country:tempUserData.country, currencyCode:tempUserData.currencyCode, currencySymbol:tempUserData.currencySymbol, phone:tempUserData.phone, pic:profilePicData, createdAt:serverTimestamp()
-    };
-    await setDoc(doc(db,'users',cred.user.uid), profile);
-    // Also save phone -> email mapping for login by number
-    await setDoc(doc(db,'phoneMap', tempUserData.phone.replaceAll('+','').replaceAll(' ','')), {email:emailV, uid:cred.user.uid});
-  }catch(e){ signupMsg.innerText=e.message; }
+    const profile = { name, surname, email:emailV, dob, username:($("regUsername").value.trim()||"@"+name.toLowerCase()), bio:$("regBio").value.trim()||"", country:tempUserData.country, currencyCode:tempUserData.currencyCode, currencySymbol:tempUserData.currencySymbol, phone:tempUserData.phone, pic:profilePicData, createdAt:serverTimestamp() };
+    await setDoc(doc(db,"users",cred.user.uid), profile);
+    await setDoc(doc(db,"phoneMap", tempUserData.phone.replaceAll("+","").replaceAll(" ","")), {email:emailV, uid:cred.user.uid});
+    $("signupMsg").innerText="Done! Welcome to Vision 9!";
+  }catch(e){ $("signupMsg").innerText=e.message; alert(e.message); }
 }
-
-// --- LOGIN BY NUMBER OR EMAIL ---
-window.login=async()=>{
+async function doLogin(){
   try{
-    let id = loginId.value.trim();
+    let id = $("loginId").value.trim();
     let emailToUse = id;
-    if(!id.includes('@')){
-      // It's a phone number - look up email
-      const key = id.replaceAll('+','').replaceAll(' ','');
-      const d = await getDoc(doc(db,'phoneMap', key));
-      if(!d.exists()) return loginMsg.innerText="Number not found. Create account first.";
+    if(!id.includes("@")){
+      const key = id.replaceAll("+","").replaceAll(" ","");
+      const d = await getDoc(doc(db,"phoneMap", key));
+      if(!d.exists()) return $("loginMsg").innerText="Number not found. Create account first.";
       emailToUse = d.data().email;
     }
-    await signInWithEmailAndPassword(auth, emailToUse, loginPass.value);
-  }catch(e){ loginMsg.innerText=e.message; }
+    await signInWithEmailAndPassword(auth, emailToUse, $("loginPass").value);
+  }catch(e){ $("loginMsg").innerText=e.message; }
 }
-window.logout=()=>signOut(auth);
-
 onAuthStateChanged(auth, async(u)=>{
   me=u;
   if(u){
-    const udoc = await getDoc(doc(db,'users',u.uid));
+    const udoc = await getDoc(doc(db,"users",u.uid));
     if(udoc.exists()) myProfile=udoc.data(); else myProfile={country:"Lesotho", currencyCode:"LSL", currencySymbol:"M"};
-    welcomeBox.classList.add('hidden'); loginBox.classList.add('hidden'); signupBox.classList.add('hidden');
-    appBox.classList.remove('hidden'); bottomNav.classList.remove('hidden');
-    myEmail.innerText=myProfile.email||u.email; myName.innerText=(myProfile.name||"")+" "+(myProfile.surname||""); myUsername.innerText=myProfile.username||""; myCountry.innerText=myProfile.country; myCurrency.innerText=myProfile.currencySymbol+" ("+myProfile.currencyCode+")"; myPhone.innerText=myProfile.phone||"";
-    profileName.innerText=myName.innerText; profileUsername.innerText=myProfile.username; profileBio.innerText=myProfile.bio; profileCountry.innerText=myProfile.country; profileCurrency.innerText=myProfile.currencySymbol; profilePhone.innerText=myProfile.phone; profilePicBig.innerHTML=myProfile.pic||"👤";
+    $("welcomeBox").classList.add("hidden"); $("loginBox").classList.add("hidden"); $("signupBox").classList.add("hidden");
+    $("appBox").classList.remove("hidden"); $("bottomNav").classList.remove("hidden");
+    $("myEmail").innerText=myProfile.email||u.email; $("myName").innerText=(myProfile.name||"")+" "+(myProfile.surname||""); $("myUsername").innerText=myProfile.username||""; $("myCountry").innerText=myProfile.country; $("myCurrency").innerText=myProfile.currencySymbol+" ("+myProfile.currencyCode+")"; $("myPhone").innerText=myProfile.phone||"";
+    $("profileName").innerText=$("myName").innerText; $("profileUsername").innerText=myProfile.username; $("profileBio").innerText=myProfile.bio; $("profileCountry").innerText=myProfile.country; $("profileCurrency").innerText=myProfile.currencySymbol; $("profilePhone").innerText=myProfile.phone; $("profilePicBig").innerHTML=myProfile.pic||"👤";
     renderBundles(); loadFriends(); listenForCalls(); loadPosts();
   } else {
-    welcomeBox.classList.remove('hidden'); appBox.classList.add('hidden'); bottomNav.classList.add('hidden');
+    $("welcomeBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); $("bottomNav").classList.add("hidden");
   }
 });
-
-window.showTab=(t)=>{
-  ['chats','calls','bundles','posts','profile'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
-  document.getElementById('tab-'+t).classList.remove('hidden');
-  document.querySelectorAll('.bottomNav button').forEach(b=>b.classList.remove('active'));
-  document.getElementById('nav-'+t).classList.add('active');
+function showTab(t){
+  ["chats","calls","bundles","posts","profile"].forEach(x=>$("tab-"+x).classList.add("hidden"));
+  $("tab-"+t).classList.remove("hidden");
+  document.querySelectorAll(".bottomNav button").forEach(b=>b.classList.remove("active"));
+  $("nav-"+t).classList.add("active");
 }
-window.addFriend=async()=>{
-  const f=friendEmail.value.trim().toLowerCase(); if(!f) return alert('Type friend email or phone');
-  await addDoc(collection(db,'friends'),{owner:(myProfile.email||me.email).toLowerCase(), friendEmail:f, createdAt:serverTimestamp()});
-  friendEmail.value=''; loadFriends();
+async function addFriend(){
+  const f=$("friendEmail").value.trim().toLowerCase(); if(!f) return alert("Type friend email or phone");
+  await addDoc(collection(db,"friends"),{owner:(myProfile.email||me.email).toLowerCase(), friendEmail:f, createdAt:serverTimestamp()});
+  $("friendEmail").value=""; loadFriends();
 }
 async function loadFriends(){
   const myE=(myProfile.email||me.email).toLowerCase();
-  const q=query(collection(db,'friends'), where('owner','==',myE));
+  const q=query(collection(db,"friends"), where("owner","==",myE));
   const snap=await getDocs(q);
   let list=snap.docs.map(d=>d.data().friendEmail);
-  const q2=query(collection(db,'friends'), where('friendEmail','==',myE));
+  const q2=query(collection(db,"friends"), where("friendEmail","==",myE));
   const snap2=await getDocs(q2);
   snap2.docs.forEach(d=>{ if(!list.includes(d.data().owner)) list.push(d.data().owner); });
   friends=[...new Set(list)];
-  chatFriends.innerHTML=friends.map(f=>`<div class="friend"><span>${f}</span><button onclick="openChat('${f}')">Chat</button></div>`).join('') || 'Add a friend to start chatting';
-  callFriends.innerHTML=friends.map(f=>`<div class="friend"><span>${f}</span><button onclick="startCall('${f}',false)">📞 Voice</button><button onclick="startCall('${f}',true)">🎥 Video</button></div>`).join('') || 'Add a friend to call';
+  $("chatFriends").innerHTML=friends.map(f=>`<div class="friend"><span>${f}</span><button data-chat="${f}">Chat</button></div>`).join("") || "Add a friend to start chatting";
+  $("callFriends").innerHTML=friends.map(f=>`<div class="friend"><span>${f}</span><button data-voice="${f}">📞 Voice</button><button data-video="${f}">🎥 Video</button></div>`).join("") || "Add a friend to call";
+  $("chatFriends").querySelectorAll("[data-chat]").forEach(b=>b.addEventListener("click", ()=>openChat(b.getAttribute("data-chat"))));
+  $("callFriends").querySelectorAll("[data-voice]").forEach(b=>b.addEventListener("click", ()=>startCall(b.getAttribute("data-voice"),false)));
+  $("callFriends").querySelectorAll("[data-video]").forEach(b=>b.addEventListener("click", ()=>startCall(b.getAttribute("data-video"),true)));
 }
-function chatIdFor(other){ return [(myProfile.email||me.email).toLowerCase().trim(), other.toLowerCase().trim()].sort().join('__'); }
-window.openChat=(other)=>{
-  currentChat=other.toLowerCase().trim(); chattingWith.innerText='Chatting with '+currentChat; chatBox.classList.remove('hidden');
+function chatIdFor(other){ return [(myProfile.email||me.email).toLowerCase().trim(), other.toLowerCase().trim()].sort().join("__"); }
+function openChat(other){
+  currentChat=other.toLowerCase().trim(); $("chattingWith").innerText="Chatting with "+currentChat; $("chatBox").classList.remove("hidden");
   if(unsubscribeMsg) unsubscribeMsg();
-  const q=query(collection(db,'messages'), where('chatId','==',chatIdFor(currentChat)), orderBy('createdAt','asc'));
-  unsubscribeMsg=onSnapshot(q, snap=>{ messages.innerHTML=''; snap.forEach(d=>{ const m=d.data(); const div=document.createElement('div'); div.className='msg '+((m.sender||'').toLowerCase()===(myProfile.email||me.email).toLowerCase()?'me':'other'); div.innerText=m.text||''; messages.appendChild(div); }); messages.scrollTop=messages.scrollHeight; });
+  const q=query(collection(db,"messages"), where("chatId","==",chatIdFor(currentChat)), orderBy("createdAt","asc"));
+  unsubscribeMsg=onSnapshot(q, snap=>{ $("messages").innerHTML=""; snap.forEach(d=>{ const m=d.data(); const div=document.createElement("div"); div.className="msg "+((m.sender||"").toLowerCase()===(myProfile.email||me.email).toLowerCase()?"me":"other"); div.innerText=m.text||""; $("messages").appendChild(div); }); $("messages").scrollTop=$("messages").scrollHeight; });
 }
-window.sendMsg=async()=>{
-  if(!currentChat || !msgInput.value.trim()) return;
-  const txt=msgInput.value; msgInput.value='';
-  await addDoc(collection(db,'messages'),{chatId:chatIdFor(currentChat), sender:(myProfile.email||me.email).toLowerCase(), receiver:currentChat, text:txt, createdAt:serverTimestamp()});
-}
-window.createPost=async()=>{
-  if(!postInput.value.trim()) return;
-  await addDoc(collection(db,'posts'),{author:(myProfile.email||me.email).toLowerCase(), country:myProfile.country, text:postInput.value, createdAt:serverTimestamp()});
-  postInput.value='';
-}
-function loadPosts(){
-  const q=query(collection(db,'posts'), orderBy('createdAt','desc'));
-  onSnapshot(q, snap=>{ postsList.innerHTML=''; snap.forEach(d=>{ const p=d.data(); const div=document.createElement('div'); div.className='post'; div.innerHTML=`<b>${p.author}</b> <span class="small">${p.country||''}</span><p>${p.text}</p>`; postsList.appendChild(div); }); });
-}
-async function setupPC(callId, isVideo){
-  pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
-  try{ localStream=await navigator.mediaDevices.getUserMedia({video:isVideo,audio:true}); localVideo.srcObject=localStream; localStream.getTracks().forEach(t=>pc.addTrack(t,localStream)); }catch(e){ alert('Allow mic/camera: '+e.message); }
-  pc.ontrack=e=>{ remoteVideo.srcObject=e.streams[0]; };
-  pc.onicecandidate=e=>{ if(e.candidate) addDoc(collection(db,'calls',callId,'candidates'),{candidate:e.candidate.toJSON(), from:me.email}); };
-  return pc;
-}
-window.startCall=async(other,isVideo=false)=>{
-  callStatus.innerText='Calling '+other+'... Ringing...';
-  const callRef=await addDoc(collection(db,'calls'),{caller:(myProfile.email||me.email).toLowerCase(), call
+async function sendMsg(){
+  if(!currentChat || !$("msgInput").value.trim()) return;
+  const txt=$("msgInput").value; $("msgInput").value="";
+  await addDoc(collection(db,"mes
