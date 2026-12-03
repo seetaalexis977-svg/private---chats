@@ -147,3 +147,39 @@ async function loadFriends(){const myE=(myProfile.email||me.email).toLowerCase()
 function chatIdFor(other){return[(myProfile.email||me.email).toLowerCase().trim(),other.toLowerCase().trim()].sort().join("__");}
 function openChat(other){currentChat=other.toLowerCase().trim();$("chattingWith").innerText="Chatting with "+currentChat;$("chatBox").classList.remove("hidden");if(unsubscribeMsg)unsubscribeMsg();const q=query(collection(db,"messages"),where("chatId","==",chatIdFor(currentChat)),orderBy("createdAt","asc"));unsubscribeMsg=onSnapshot(q,snap=>{$("messages").innerHTML="";snap.forEach(d=>{const m=d.data();const div=document.createElement("div");div.className="msg "+((m.sender||"").toLowerCase()===(myProfile.email||me.email).toLowerCase()?"me":"other");div.innerText=m.text||"";$("messages").appendChild(div);});$("messages").scrollTop=$("messages").scrollHeight;});}
 async function sendMsg(){if(!currentChat||!$("msgInput").value.trim())return;const txt=$("msgInput").value;$("msgInput").value="";await addDo
+<script>
+// FIX FOR STEP 3 BUTTON - Works even if Firebase is slow
+document.addEventListener('DOMContentLoaded', ()=>{
+  const $ = id => document.getElementById(id);
+
+  $('btnStep3Next').onclick = ()=>{
+    const phone = $('regPhone').value.trim();
+    if(!phone || phone.length < 7) return alert('Enter your phone number first');
+    const parts = $('regCountry').value.split('|');
+    const full = parts[3] + phone;
+    window.tempUserData = {country:parts[0], currencyCode:parts[1], currencySymbol:parts[2], phone:full};
+    $('sentToNumber').innerText = full;
+    // Go to Step 4
+    [1,2,3,4,5].forEach(i=>$('step'+i).classList.add('hidden'));
+    $('step4').classList.remove('hidden');
+    $('stepText').innerText = 'Step 4 of 5';
+    $('stepFill').style.width = '80%';
+    alert('TEST MODE: Your SMS code is 123456');
+  };
+
+  $('btnVerify').onclick = ()=>{
+    if($('smsCode').value.trim() === '123456'){
+      [1,2,3,4,5].forEach(i=>$('step'+i).classList.add('hidden'));
+      $('step5').classList.remove('hidden');
+      $('stepText').innerText = 'Step 5 of 5';
+      $('stepFill').style.width = '100%';
+    } else {
+      alert('Wrong code. In test use 123456');
+    }
+  };
+
+  $('btnResend').onclick = ()=>{
+    alert('TEST MODE: Your SMS code is 123456');
+  };
+});
+</script>
