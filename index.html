@@ -16,7 +16,7 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #333;ba
 button{width:100%;padding:14px;border:0;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;margin-top:8px}
 .btn-green{background:#25d366;color:#04210f}.btn-gold{background:#facc15;color:#111}.btn-dark{background:#1e1e1e;color:#fff;border:1px solid #333}
 .chat-item{display:flex;gap:12px;align-items:center;padding:12px;background:#111;border-radius:14px;margin-bottom:10px;cursor:pointer}
-.avatar{width:48px;height:48px;min-width:48px;border-radius:50%;background:#25d366;color:#04210f;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+.avatar{width:48px;height:48px;min-width:48px;border-radius:50%;background:#25d366;color:#04210f;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;overflow:hidden}
 .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#0b0b0b;display:flex;border-top:1px solid #222;z-index:20}
 .tabbar button{background:none;color:#888;padding:10px 0;font-size:12px;margin:0}.tabbar button.active{color:#fff;border-top:3px solid #25d366}
 .msg{max-width:80%;padding:10px 12px;border-radius:14px;margin:6px 0;font-size:14px}.me{background:#25d366;color:#04210f;margin-left:auto}.other{background:#1e1e1e}
@@ -34,7 +34,6 @@ button{width:100%;padding:14px;border:0;border-radius:12px;font-weight:800;font-
 #messages{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 </style>
 <script>
-// === NORMAL SCRIPT - WELCOME ALWAYS WORKS, EVEN IF FIREBASE FAILS ===
 function go(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); document.getElementById(id).classList.add("active"); window.scrollTo(0,0); }
 function autoCode(){ document.getElementById("codeShow").textContent=document.getElementById("cCountry").value; }
 function nextStep(n){ document.querySelectorAll(".step").forEach(s=>s.classList.add("hidden")); document.getElementById("st"+n).classList.remove("hidden"); let t={1:"What is your Name?",2:"What is your Surname?",3:"What is your Date of Birth?",4:"Country, Number & Email",5:"Verify Your Code",6:"Profile Pic & Username"}; document.getElementById("stepTitle").textContent=t[n]; document.getElementById("stepBadge").textContent="STEP "+n+" / 6"; }
@@ -45,31 +44,27 @@ function goContacts(){ go("scr-contacts"); document.getElementById("tabbar").sty
 function backToChats(){ go("scr-main"); document.getElementById("tabbar").style.display="flex"; }
 function inviteFriend(name){ let txt="Join me on Private Chats 💎 by Seeta Holdings — Chats, Calls, Wake-Up Calls, Data Only. Link: privatechats.seetaholdings"; if(navigator.share){navigator.share({title:"Private Chats",text:txt})}else{prompt("Copy link to send to "+name,txt)} alert("Invite sent to "+name+" ✓"); }
 function saveProfile(){ alert("Profile Saved ✓"); }
+function previewPic(input){ if(input.files && input.files[0]){ let reader=new FileReader(); reader.onload=function(e){ document.getElementById("finalAvatar").innerHTML='<img src="'+e.target.result+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover">'; }; reader.readAsDataURL(input.files[0]); } }
 </script>
 </head>
 <body>
 <div class="top"><div class="logo">PRIVATE CHATS <span>💎</span></div><div style="font-size:12px;background:#1e1e1e;padding:6px 10px;border-radius:20px" id="myNamePill">Seeta Holdings</div></div>
 
-<!-- FRONT PAGE - NO LAUNCH MARCH ANYMORE -->
 <div class="screen active" id="scr-splash"><div class="splash"><div class="bigDiamond">💎</div><h1 style="font-size:32px;margin:10px 0">PRIVATE CHATS</h1><p style="color:#aaa">Chats • Calls • Wake-Up Calls<br>Data Only • Black Diamond • Real Firebase</p><div style="margin-top:30px"><button class="btn-gold" onclick="go('scr-welcome')" style="font-size:18px;padding:18px">WELCOME →</button><p class="small" style="margin-top:12px">By Seeta Holdings</p></div></div></div>
 
-<!-- WELCOME -->
 <div class="screen" id="scr-welcome"><div class="card"><h2>Welcome 💎</h2><p class="small">Choose one</p></div><button class="btn-green" onclick="go('scr-create')">CREATE NEW ACCOUNT →</button><button class="btn-gold" onclick="go('scr-login')">LOG IN WITH ACCOUNT →</button><button class="btn-dark" onclick="go('scr-splash')">← Back</button></div>
 
-<!-- LOGIN -->
 <div class="screen" id="scr-login"><div class="card"><h2>Log In — Real Firebase</h2><p class="small">Use Email + Password</p></div><div class="card"><input id="loginEmail" placeholder="Email"><input id="loginPass" type="password" placeholder="Password"><button class="btn-green" onclick="login()">LOG IN →</button><p class="small" id="loginMsg"></p><button class="btn-dark" onclick="go('scr-welcome')">Don't have account? Create one</button></div></div>
 
-<!-- CREATE -->
 <div class="screen" id="scr-create"><div class="card"><span class="badge" id="stepBadge">STEP 1 / 6 • NAME</span><h2 id="stepTitle" style="margin-top:8px">What is your Name?</h2></div><div class="card">
 <div class="step" id="st1"><input id="cName" placeholder="Your Name"><button class="btn-green" onclick="nextStep(2)">NEXT →</button></div>
 <div class="step hidden" id="st2"><input id="cSurname" placeholder="Your Surname"><button class="btn-green" onclick="nextStep(3)">NEXT →</button><button class="btn-dark" onclick="nextStep(1)">← Back</button></div>
 <div class="step hidden" id="st3"><p class="small">Date of Birth</p><input id="cDob" type="date"><button class="btn-green" onclick="nextStep(4)">NEXT →</button><button class="btn-dark" onclick="nextStep(2)">← Back</button></div>
 <div class="step hidden" id="st4"><p class="small">Country — Code fills automatically</p><select id="cCountry" onchange="autoCode()"><option value="+266">Lesotho 🇱🇸 (+266)</option><option value="+27">South Africa 🇿🇦 (+27)</option><option value="+263">Zimbabwe 🇿🇼 (+263)</option><option value="+260">Zambia 🇿🇲 (+260)</option><option value="+267">Botswana 🇧🇼 (+267)</option><option value="+268">Eswatini 🇸🇿 (+268)</option><option value="+1">USA 🇺🇸 (+1)</option><option value="+44">UK 🇬🇧 (+44)</option></select><p class="small">Country Code: <b id="codeShow" style="color:#facc15">+266</b></p><input id="cPhone" placeholder="Phone Number without code"><input id="cEmail" placeholder="Email — Needed for Firebase Login"><input id="cPass" type="password" placeholder="Create Password"><button class="btn-green" onclick="sendCode()">NEXT → SEND VERIFY CODE</button><button class="btn-dark" onclick="nextStep(3)">← Back</button></div>
 <div class="step hidden" id="st5"><p class="small">Verify Code to <b id="verifyTo"></b></p><p style="font-size:22px;text-align:center;background:#000;padding:12px;border:1px dashed #facc15;border-radius:12px;margin:10px 0">DEMO CODE: <span id="demoCode" style="color:#facc15">123456</span></p><input id="cCode" placeholder="Enter 6-digit Code"><button class="btn-green" onclick="verifyCode()">VERIFY →</button></div>
-<div class="step hidden" id="st6"><p class="small">Profile Pic + Username — Last Step</p><div style="text-align:center"><div class="avatar" style="width:80px;height:80px;font-size:32px;margin:0 auto" id="finalAvatar">S</div><button class="btn-dark" onclick="alert('Choose photo from gallery')">Choose Profile Pic 📷</button></div><input id="cUsername" placeholder="Username — e.g. seeta_diamond"><button class="btn-gold" onclick="finishCreate()">FINISH → CREATE REAL ACCOUNT 💎</button><p class="small" id="createMsg"></p></div>
+<div class="step hidden" id="st6"><p class="small">Profile Pic + Username — Last Step (Photo optional)</p><div style="text-align:center"><div class="avatar" style="width:80px;height:80px;font-size:32px;margin:0 auto" id="finalAvatar">S</div><input type="file" id="profilePicInput" accept="image/*" style="display:none" onchange="previewPic(this)"><button class="btn-dark" onclick="document.getElementById('profilePicInput').click()">Choose Profile Pic 📷 (Optional)</button><p class="small">If no photo, just skip. Your letter will show.</p></div><input id="cUsername" placeholder="Username — e.g. seeta_diamond"><button class="btn-gold" onclick="finishCreate()">FINISH → CREATE REAL ACCOUNT 💎</button><p class="small" id="createMsg"></p></div>
 </div></div>
 
-<!-- MAIN -->
 <div class="screen" id="scr-main">
 <div id="tab-chats">
 <div class="card"><h2>💬 Chats</h2><p class="small">Real Firebase • Logged in as: <b id="welcomeEmail" style="color:#25d366"></b></p></div>
@@ -84,7 +79,6 @@ function saveProfile(){ alert("Profile Saved ✓"); }
 <button class="btn-dark" onclick="logout()">Log Out</button>
 </div>
 
-<!-- CONTACTS -->
 <div class="screen" id="scr-contacts"><div class="card"><h2>👥 Contacts</h2><p class="small">People from your numbers + emails</p></div>
 <h3 style="color:#25d366;font-size:15px;margin:12px 0 8px">✅ HAVE Private Chats — On Top</h3>
 <div class="contactRow"><div class="contactAvatar" style="background:#25d366;color:#04210f">B</div><div style="flex:1"><b>Bokan 💎</b><div class="sub">Has App — Enter email to chat</div></div><button class="btnSmall btnChat" onclick="backToChats()">CHAT</button></div>
@@ -98,7 +92,15 @@ function saveProfile(){ alert("Profile Saved ✓"); }
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, addDoc, query, where, orderBy, onSnapshot, serverTimestamp, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig = { apiKey: "PASTE_YOUR_API_KEY", authDomain: "private-chats-ea469.firebaseapp.com", projectId: "private-chats-ea469", storageBucket: "private-chats-ea469.appspot.com", messagingSenderId: "PASTE_YOUR_SENDER_ID", appId: "PASTE_YOUR_APP_ID" };
+const firebaseConfig = {
+  apiKey: "AIzaSyALOlBR9vyqYkc_31GGeTi6OgXnA6SNUPI",
+  authDomain: "private-chats-ea469.firebaseapp.com",
+  projectId: "private-chats-ea469",
+  storageBucket: "private-chats-ea469.firebasestorage.app",
+  messagingSenderId: "887431275836",
+  appId: "1:887431275836:web:4936624cb4a76abfb0ea39",
+  measurementId: "G-N138V5V8GF"
+};
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -114,8 +116,4 @@ window.startDM=async()=>{ const other=document.getElementById("dmEmail").value.t
 window.createGroup=async()=>{ const name=document.getElementById("groupName").value.trim(); if(!name) return alert("Enter group name"); const members=[currentUser.email, ...document.getElementById("groupMembers").value.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean)]; const d=await addDoc(collection(db,"chats"),{type:"Group", name, members, createdAt: serverTimestamp()}); openChat(d.id,{type:"Group", name, members}); };
 window.openChat=(id,c)=>{ currentChatId=id; document.getElementById("chatBox").style.display="block"; document.getElementById("chatTitle").innerText=c.name || c.members.filter(m=>m!==currentUser.email).join(", "); if(unsubMsg) unsubMsg(); const q=query(collection(db,"chats",id,"messages"), orderBy("createdAt","asc")); unsubMsg=onSnapshot(q,(snap)=>{ let el=document.getElementById("messages"); el.innerHTML=""; snap.forEach(d=>{ let m=d.data(); let div=document.createElement("div"); div.className="msg"+(m.sender===currentUser.email?" me":" other"); div.innerHTML=`<b>${m.sender===currentUser.email?"You":m.sender}</b><br>${m.text}`; el.appendChild(div); }); el.scrollTop=el.scrollHeight; }); };
 window.closeChat=()=>{ document.getElementById("chatBox").style.display="none"; if(unsubMsg) unsubMsg(); };
-window.sendMsg=async()=>{ let text=document.getElementById("msgInput").value.trim(); if(!text||!currentChatId) return; await addDoc(collection(db,"chats",currentChatId,"messages"),{text, sender:currentUser.email, createdAt: serverTimestamp()}); document.getElementById("msgInput").value=""; };
-document.getElementById("msgInput")?.addEventListener("keydown", e=>{ if(e.key==="Enter") window.sendMsg(); });
-</script>
-</body>
-  </html>
+window.sendMsg=async()=>{ let text
