@@ -1,175 +1,32 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Private Chats 💎 - Seeta Holdings</title>
-<meta name="theme-color" content="#0b1220">
-<meta name="description" content="Private Chats by Seeta Holdings - Chats, Calls, Wake-Up Calls, Bundles with Airtime">
-<link rel="manifest" href="data:application/json,{%22name%22:%22Private%20Chats%22,%22short_name%22:%22PrivateChats%22,%22display%22:%22standalone%22,%22background_color%22:%22%230b1220%22,%22theme_color%22:%22%230b1220%22}">
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
-body{background:#0b1220;color:#fff;max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:70px}
-a{color:#25d366}.top{background:#111a2e;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.logo{font-weight:900;font-size:20px}.logo span{color:#25d366}.pill{background:#1e2a44;padding:6px 10px;border-radius:20px;font-size:12px}
-.screen{display:none;padding:16px}.screen.active{display:block}
-.card{background:#151f33;border:1px solid #243350;border-radius:16px;padding:16px;margin-bottom:12px}
-h1{font-size:24px;line-height:1.2}h2{font-size:18px;margin-bottom:8px}h3{font-size:16px;margin-bottom:6px}p{font-size:14px;line-height:1.5;color:#cbd5e1}.small{font-size:12px;color:#94a3b8}
-input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #2a3a5c;background:#0b1220;color:#fff;margin:8px 0;font-size:15px;outline:none}
-button{width:100%;padding:14px;border:0;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;margin-top:8px}
-.btn-green{background:#25d366;color:#04210f}.btn-blue{background:#2563eb;color:#fff}.btn-gold{background:#facc15;color:#111}.btn-dark{background:#1e2a44;color:#fff;border:1px solid #334155}
-.badge{display:inline-block;background:#facc15;color:#111;font-size:11px;font-weight:900;padding:4px 8px;border-radius:20px}
-.chat-item{display:flex;gap:12px;align-items:center;padding:12px;background:#151f33;border-radius:14px;margin-bottom:10px;cursor:pointer;border:1px solid #243350}
-.avatar{width:48px;height:48px;border-radius:50%;background:#25d366;color:#04210f;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex-shrink:0}
-.avatar2{background:#facc15;color:#111}
-.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#111a2e;display:flex;border-top:1px solid #243350;z-index:20}
-.tabbar button{background:none;color:#94a3b8;padding:10px 0;font-size:12px;margin:0;border-radius:0}.tabbar button.active{color:#fff;border-top:3px solid #25d366}
-.msg{max-width:80%;padding:10px 12px;border-radius:14px;margin:6px 0;font-size:14px}.me{background:#25d366;color:#04210f;margin-left:auto}.other{background:#1e2a44}
-.bundle{display:flex;justify-content:space-between;align-items:center;background:#151f33;border:1px solid #243350;border-radius:14px;padding:12px;margin-bottom:10px}
-.price{font-weight:900;font-size:18px;color:#facc15}.installBar{background:#facc15;color:#111;padding:12px 16px;text-align:center;font-weight:900;cursor:pointer}
-.perm{border:1px solid #334155;border-radius:12px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
-.perm button{width:auto;padding:8px 14px;margin:0;font-size:13px}
-.hidden{display:none!important}
-</style>
-</head>
-<body>
-<div class="installBar" id="installBar" onclick="installApp()">📲 INSTALL PRIVATE CHATS — Press Here To Install Like VidMate</div>
-<div class="top"><div class="logo">PRIVATE CHATS <span>💎</span></div><div class="pill" id="myNamePill">Seeta Holdings</div></div>
+<!-- ADD THIS INSIDE YOUR CHATS TAB, AFTER THE CHAT LIST -->
+<!-- Floating + Button -->
+<div onclick="goContacts()" style="position:fixed;bottom:80px;right:16px;width:56px;height:56px;background:#25d366;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#04210f;box-shadow:0 4px 15px rgba(0,0,0,0.5);cursor:pointer;z-index:30">+</div>
 
-<!-- 1. PERMISSIONS - BEFORE ACCOUNT -->
-<div class="screen active" id="scr-perm">
-<div class="card"><span class="badge">STEP 0 • MUST ALLOW FOR WAKE-UP CALLS</span><h1 style="margin-top:10px">Allow Private Chats To Wake You Up ⏰</h1><p>For Wake-Up Calls to work when phone is locked / data is OFF, you MUST allow these. Same as WhatsApp.</p></div>
-<div class="card">
-<div class="perm"><div><b>🔔 Notifications</b><div class="small">So Wake-Up Call can ring</div></div><button class="btn-green" onclick="allowMe(this)">ALLOW</button></div>
-<div class="perm"><div><b>🔋 Run in Background</b><div class="small">App stays alive while you sleep</div></div><button class="btn-green" onclick="allowMe(this)">ALLOW</button></div>
-<div class="perm"><div><b>🚀 Auto-Start</b><div class="small">App starts by itself after restart</div></div><button class="btn-green" onclick="allowMe(this)">ALLOW</button></div>
-<div class="perm"><div><b>📶 Mobile Data in Background + Auto Data ON</b><div class="small">App can turn data ON to receive Wake-Up Call</div></div><button class="btn-green" onclick="allowMe(this)">ALLOW</button></div>
-<div class="perm"><div><b>🔋 Don't Optimize Battery / Don't Kill App</b><div class="small">Android: Don't kill app. iPhone: Background App Refresh ON</div></div><button class="btn-green" onclick="allowMe(this)">ALLOW</button></div>
-<p class="small">Android: Settings > Apps > Private Chats > Allow all above. iPhone: Settings > Private Chats > Notifications ON + Background App Refresh ON.</p>
-<button class="btn-green" onclick="go('scr-auth')">I HAVE ALLOWED ALL → CONTINUE TO CREATE ACCOUNT →</button>
-<button class="btn-dark" onclick="go('scr-auth')">Skip — I will allow later (Wake-Up may not ring)</button>
-</div>
-<div class="card"><p><b>For Government Demo:</b> This app is by Seeta Holdings. Launch: March. Registration: January. Payments: Airtime for now, Cards in January.</p></div>
+<!-- CONTACTS SCREEN - ADD AS NEW SCREEN -->
+<div class="screen" id="scr-contacts">
+<div class="card"><h2>👥 Contacts</h2><p class="small">People from your phone numbers + emails</p></div>
+
+<div class="card"><h3 style="color:#25d366">✅ HAVE Private Chats — On Top</h3>
+<p class="small">These people already use the app. Tap to chat.</p>
+<div class="chat-item" onclick="alert('Open chat with Bokan')"><div class="avatar">B</div><div style="flex:1"><b>Bokan 💎</b><div class="small">+266... • Has App</div></div><button class="btn-green" style="width:auto;padding:8px 12px">CHAT</button></div>
+<div class="chat-item" onclick="alert('Open chat')"><div class="avatar" style="background:#facc15;color:#111">S</div><div style="flex:1"><b>Seeta 💎</b><div class="small">seeta@email.com • Has App</div></div><button class="btn-green" style="width:auto;padding:8px 12px">CHAT</button></div>
 </div>
 
-<!-- 2. AUTH - FRESH START v2 -->
-<div class="screen" id="scr-auth">
-<div class="card"><span class="badge">FRESH START • NEW VERSION v2 • JANUARY DEMO</span><h1 style="margin-top:10px">Create New Account</h1><p>Old test accounts are deleted. Everyone must create a NEW account. No old chats will show.</p></div>
-<div class="card">
-<input id="regName" placeholder="Your Name — e.g. Seeta">
-<input id="regPhone" placeholder="Phone — e.g. +266 5000 0000">
-<input id="regPass" type="password" placeholder="Create Password">
-<button class="btn-green" onclick="createAccount()">CREATE NEW ACCOUNT →</button>
-<p class="small" style="margin-top:8px">By creating account you agree to allow background + data for Wake-Up Calls. TEST MODE — No real airtime taken yet. Real DT One + PayFast will be connected after company registration in January.</p>
-<button class="btn-dark" onclick="alert('For demo: Create new account above. Old accounts deleted.')">I have old account? — No, create new one</button>
-</div>
-<div class="card"><h3>How to Install Like VidMate</h3><p>1. Open link → 2. Press INSTALL on top → 3. Phone says “This app can be harmful” → Press OK / Install Anyway → 4. Icon appears → 5. Open icon → Allow → Create Account.</p></div>
+<div class="card"><h3>📩 INVITE — Don't Have App Yet</h3>
+<p class="small">These contacts don't have Private Chats. Press INVITE to send them our link.</p>
+<div class="chat-item"><div class="avatar" style="background:#333">M</div><div style="flex:1"><b>Mpho</b><div class="small">+27... • No App</div></div><button class="btn-gold" style="width:auto;padding:8px 12px" onclick="inviteFriend('Mpho')">INVITE</button></div>
+<div class="chat-item"><div class="avatar" style="background:#333">T</div><div style="flex:1"><b>Thabo</b><div class="small">thabo@email.com • No App</div></div><button class="btn-gold" style="width:auto;padding:8px 12px" onclick="inviteFriend('Thabo')">INVITE</button></div>
 </div>
 
-<!-- 3. MAIN APP -->
-<div class="screen" id="scr-main">
-<div class="card"><p>Welcome, <b id="helloName">Friend</b> 👋</p><p class="small">Fresh Start v2 • Airtime Only For Now • Cards Coming January • Launch March</p><p style="margin-top:8px">Share link: <b>privatechats.seetaholdings</b> <button class="btn-blue" style="width:auto;padding:8px 12px" onclick="shareLink()">SHARE / INVITE</button></p></div>
-
-<!-- CHATS TAB CONTENT -->
-<div id="tab-chats">
-<div class="card"><h2>💬 Chats</h2><p class="small">WhatsApp style. Bokan on top. One chat only for now.</p></div>
-<div class="chat-item" onclick="openChat()"><div class="avatar">B</div><div style="flex:1"><b>Bokan 💎</b><div class="small" id="lastMsg">Tap to open chat...</div></div><div class="small">Now</div></div>
-<div class="card" id="chatBox" style="display:none">
-<h3>Chat with Bokan 💎</h3>
-<div id="msgs" style="min-height:120px"><div class="msg other">Hello! This is Private Chats. Fresh Start v2. How are you? 👋</div></div>
-<input id="msgInput" placeholder="Type message...">
-<button class="btn-green" onclick="sendMsg()">Send ➤</button>
-<button class="btn-dark" onclick="document.getElementById('chatBox').style.display='none'">Close Chat</button>
-</div>
-</div>
-
-<!-- CALLS -->
-<div id="tab-calls" class="hidden">
-<div class="card"><h2>📞 Calls</h2><p>Choose call type.</p><div style="display:flex;gap:10px"><button class="btn-blue" onclick="makeCall('Normal')">Normal Call</button><button class="btn-gold" onclick="makeCall('Wake-Up')">⏰ Wake-Up Call</button></div><p class="small" style="margin-top:8px">Wake-Up Call: Rings even if phone locked, turns data ON, opens phone by itself. Needs Background + Data permission (Step 0).</p></div>
-<div class="card"><h3>Book Wake-Up Call</h3><input type="time" id="wakeTime" value="05:00"><input id="wakePhone" placeholder="Phone to wake — e.g. +266..."><button class="btn-gold" onclick="bookWake()">Book Wake-Up Call — Pay With Airtime (TEST)</button><p id="wakeResult" class="small"></p></div>
-</div>
-
-<!-- BUNDLES -->
-<div class="card" id="tab-bundles" class="hidden">
-<h2>📦 Bundles — Buy With Airtime</h2><p class="small">Buy with AIRTIME ONLY for now. Cards coming January. TEST MODE — No real airtime taken in demo. Real DT One after January registration.</p>
-<div id="bundleList"></div>
-<div class="card" style="background:#fef9c3;color:#111"><b>How Airtime Buying Works (for Government):</b><p style="color:#111">User has airtime → Press Buy → Airtime deducted → Data bundle delivered via Middleman (DT One / Reloadly) → User gets data. In March, after registration, real API will be connected.</p></div>
-</div>
-
-<button class="btn-dark" onclick="logout()">Log Out — Fresh Start</button>
-</div>
-
-<div class="tabbar" id="tabbar" style="display:none">
-<button class="active" onclick="showTab('chats',this)">💬 Chats</button>
-<button onclick="showTab('calls',this)">📞 Calls</button>
-<button onclick="showTab('bundles',this)">📦 Bundles</button>
+<button class="btn-dark" onclick="backToChats()">← Back to Chats</button>
 </div>
 
 <script>
-let APP_VERSION="v2-fresh-jan-demo";
-localStorage.setItem("pc_version",APP_VERSION);
-// Fresh Start check - if old version, clear
-if(localStorage.getItem("pc_old_version") && localStorage.getItem("pc_old_version")!==APP_VERSION){localStorage.removeItem("pc_user")}
-localStorage.setItem("pc_old_version",APP_VERSION);
-
-const bundles=[
-{ name:"Daily 20MB", price:"R5", mb:"20MB", valid:"1 Day"},
-{ name:"Daily 100MB", price:"R10", mb:"100MB", valid:"1 Day"},
-{ name:"Weekly 500MB", price:"R30", mb:"500MB", valid:"7 Days"},
-{ name:"Weekly 1GB", price:"R50", mb:"1GB", valid:"7 Days"},
-{ name:"Monthly 2GB", price:"R100", mb:"2GB", valid:"30 Days"},
-{ name:"Monthly 5GB", price:"R180", mb:"5GB", valid:"30 Days"},
-];
-function renderBundles(){
-document.getElementById("bundleList").innerHTML=bundles.map((b,i)=>`<div class="bundle"><div><b>${b.name}</b><div class="small">${b.mb} • ${b.valid} • Airtime Only</div></div><div style="text-align:right"><div class="price">${b.price}</div><button class="btn-green" style="width:auto;padding:8px 12px;margin:0" onclick="buyBundle(${i})">Buy With Airtime</button></div></div>`).join("");
+function goContacts(){ go('scr-contacts'); document.getElementById('tabbar').style.display='none'; }
+function backToChats(){ go('scr-main'); document.getElementById('tabbar').style.display='flex'; }
+function inviteFriend(name){
+let txt="Join me on Private Chats 💎 by Seeta Holdings — Chats, Calls, Wake-Up Calls, Data Only. Link: privatechats.seetaholdings";
+if(navigator.share){ navigator.share({title:"Private Chats", text:txt}) } else { prompt("Copy link to send to "+name, txt) }
+alert("Invite sent to "+name+" ✓ Link: privatechats.seetaholdings");
 }
-renderBundles();
-function go(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");window.scrollTo(0,0)}
-function allowMe(btn){btn.textContent="✓ ALLOWED";btn.style.background="#22c55e"; try{Notification.requestPermission()}catch(e){} alert("Allowed ✓ — Also allow in phone Settings: Background + Data + Auto-Start");}
-function createAccount(){
-let n=document.getElementById("regName").value.trim(),p=document.getElementById("regPhone").value.trim(),pw=document.getElementById("regPass").value.trim();
-if(!n||!p||!pw){alert("Please fill Name, Phone, Password to create NEW account");return}
-localStorage.setItem("pc_user",JSON.stringify({name:n,phone:p,version:APP_VERSION}));
-document.getElementById("helloName").textContent=n;document.getElementById("myNamePill").textContent=n;
-go("scr-main");document.getElementById("tabbar").style.display="flex";
-alert("Welcome "+n+"! Fresh Start v2 — New Account Created. Old chats deleted. Now you can test Chats, Calls, Bundles.");
-}
-function logout(){localStorage.removeItem("pc_user");location.reload()}
-function showTab(t,btn){
-document.querySelectorAll(".tabbar button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
-document.getElementById("tab-chats").classList.toggle("hidden",t!=="chats");
-document.getElementById("tab-calls").classList.toggle("hidden",t!=="calls");
-document.getElementById("tab-bundles").classList.toggle("hidden",t!=="bundles");
-}
-function openChat(){document.getElementById("chatBox").style.display="block"}
-function sendMsg(){
-let v=document.getElementById("msgInput").value.trim();if(!v)return;
-document.getElementById("msgs").innerHTML+=`<div class="msg me">${v}</div><div class="msg other">Received ✓ — Demo reply from Bokan. In real app this goes to other person.</div>`;
-document.getElementById("lastMsg").textContent=v;document.getElementById("msgInput").value="";
-}
-function makeCall(type){alert(type+" Call — Demo: In real app this will call Bokan. Wake-Up Call will ring even if phone locked + turn data ON.") }
-function bookWake(){
-let t=document.getElementById("wakeTime").value,ph=document.getElementById("wakePhone").value||"your number";
-document.getElementById("wakeResult").textContent="TEST MODE ✓ Wake-Up Call booked for "+t+" to "+ph+". In demo no real airtime taken. After January registration, real Wake-Up Call will ring.";
-alert("Wake-Up Call booked for "+t+" — TEST MODE");
-}
-function buyBundle(i){
-let b=bundles[i];
-let ok=confirm("TEST MODE — Buy "+b.name+" for "+b.price+" with Airtime?\n\nIn DEMO: No real airtime taken.\nAfter January registration + DT One connected: Real airtime will be taken and "+b.mb+" data will be delivered.\n\nPress OK to simulate buy.");
-if(ok){alert("TEST SUCCESS ✓\n"+b.price+" airtime taken (TEST)\n"+b.mb+" data sent (TEST)\n\nShow this to government in January as demo. Real payments start after company registration + March launch.");}
-}
-function shareLink(){
-let txt="Join me on Private Chats 💎 by Seeta Holdings — Chats, Wake-Up Calls, Bundles with Airtime. Link: privatechats.seetaholdings — Launch March";
-if(navigator.share){navigator.share({title:"Private Chats",text:txt})}else{prompt("Copy link to share:",txt)}
-}
-let deferredPrompt;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBar").style.background="#25d366"});
-function installApp(){
-if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(r=>{if(r.outcome==="accepted")alert("Installed ✓ — Icon now on your screen like VidMate")})}else{alert("To Install Like VidMate:\n\nAndroid Chrome: Press 3 dots → Add to Home Screen → Install\n\nPhone may say 'This app can be harmful' → Press OK / Install Anyway — Like VidMate.\n\niPhone: Share → Add to Home Screen")}
-}
-// Auto-login if already created in this v2
-let u=JSON.parse(localStorage.getItem("pc_user")||"null");
-if(u && u.version===APP_VERSION){document.getElementById("helloName").textContent=u.name;document.getElementById("myNamePill").textContent=u.name;go("scr-main");document.getElementById("tabbar").style.display="flex"}
-</script>
-</body>
-  </html>
+                                                                                                           </script>
