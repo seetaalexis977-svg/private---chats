@@ -33,20 +33,33 @@ button{width:100%;padding:14px;border:0;border-radius:12px;font-weight:800;font-
 .splash{text-align:center;padding:60px 20px 20px}.bigDiamond{font-size:90px}
 #messages{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 </style>
+<script>
+// === NORMAL SCRIPT - WELCOME ALWAYS WORKS, EVEN IF FIREBASE FAILS ===
+function go(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); document.getElementById(id).classList.add("active"); window.scrollTo(0,0); }
+function autoCode(){ document.getElementById("codeShow").textContent=document.getElementById("cCountry").value; }
+function nextStep(n){ document.querySelectorAll(".step").forEach(s=>s.classList.add("hidden")); document.getElementById("st"+n).classList.remove("hidden"); let t={1:"What is your Name?",2:"What is your Surname?",3:"What is your Date of Birth?",4:"Country, Number & Email",5:"Verify Your Code",6:"Profile Pic & Username"}; document.getElementById("stepTitle").textContent=t[n]; document.getElementById("stepBadge").textContent="STEP "+n+" / 6"; }
+function sendCode(){ let code=document.getElementById("cCountry").value, phone=document.getElementById("cPhone").value||"your number", email=document.getElementById("cEmail").value; if(!email){alert("Email is needed for Firebase Login");return} document.getElementById("verifyTo").textContent=code+" "+phone+" / "+email; document.getElementById("demoCode").textContent="123456"; nextStep(5); alert("Code sent TEST: 123456"); }
+function verifyCode(){ let v=document.getElementById("cCode").value; if(v!=="123456"){alert("Wrong code. Demo code is 123456");return} let n=document.getElementById("cName").value||"S"; document.getElementById("finalAvatar").textContent=n[0].toUpperCase(); nextStep(6); }
+function showTab(t,btn){ document.querySelectorAll(".tabbar button").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); ["chats","updates","calls","profile"].forEach(x=>document.getElementById("tab-"+x).classList.toggle("hidden",x!==t)); }
+function goContacts(){ go("scr-contacts"); document.getElementById("tabbar").style.display="none"; }
+function backToChats(){ go("scr-main"); document.getElementById("tabbar").style.display="flex"; }
+function inviteFriend(name){ let txt="Join me on Private Chats 💎 by Seeta Holdings — Chats, Calls, Wake-Up Calls, Data Only. Link: privatechats.seetaholdings"; if(navigator.share){navigator.share({title:"Private Chats",text:txt})}else{prompt("Copy link to send to "+name,txt)} alert("Invite sent to "+name+" ✓"); }
+function saveProfile(){ alert("Profile Saved ✓"); }
+</script>
 </head>
 <body>
 <div class="top"><div class="logo">PRIVATE CHATS <span>💎</span></div><div style="font-size:12px;background:#1e1e1e;padding:6px 10px;border-radius:20px" id="myNamePill">Seeta Holdings</div></div>
 
-<!-- FRONT PAGE -->
-<div class="screen active" id="scr-splash"><div class="splash"><div class="bigDiamond">💎</div><h1 style="font-size:32px;margin:10px 0">PRIVATE CHATS</h1><p style="color:#aaa">Chats • Calls • Wake-Up Calls<br>Data Only • Black Diamond • Real Firebase</p><div style="margin-top:30px"><button class="btn-gold" onclick="go('scr-welcome')" style="font-size:18px;padding:18px">WELCOME →</button><p class="small" style="margin-top:12px">By Seeta Holdings • Launch March</p></div></div></div>
+<!-- FRONT PAGE - NO LAUNCH MARCH ANYMORE -->
+<div class="screen active" id="scr-splash"><div class="splash"><div class="bigDiamond">💎</div><h1 style="font-size:32px;margin:10px 0">PRIVATE CHATS</h1><p style="color:#aaa">Chats • Calls • Wake-Up Calls<br>Data Only • Black Diamond • Real Firebase</p><div style="margin-top:30px"><button class="btn-gold" onclick="go('scr-welcome')" style="font-size:18px;padding:18px">WELCOME →</button><p class="small" style="margin-top:12px">By Seeta Holdings</p></div></div></div>
 
 <!-- WELCOME -->
 <div class="screen" id="scr-welcome"><div class="card"><h2>Welcome 💎</h2><p class="small">Choose one</p></div><button class="btn-green" onclick="go('scr-create')">CREATE NEW ACCOUNT →</button><button class="btn-gold" onclick="go('scr-login')">LOG IN WITH ACCOUNT →</button><button class="btn-dark" onclick="go('scr-splash')">← Back</button></div>
 
-<!-- LOGIN - REAL FIREBASE -->
-<div class="screen" id="scr-login"><div class="card"><h2>Log In — Real Firebase</h2><p class="small">Use Email + Password you created</p></div><div class="card"><input id="loginEmail" placeholder="Email"><input id="loginPass" type="password" placeholder="Password"><button class="btn-green" onclick="login()">LOG IN →</button><p class="small" id="loginMsg"></p><button class="btn-dark" onclick="go('scr-welcome')">Don't have account? Create one</button></div></div>
+<!-- LOGIN -->
+<div class="screen" id="scr-login"><div class="card"><h2>Log In — Real Firebase</h2><p class="small">Use Email + Password</p></div><div class="card"><input id="loginEmail" placeholder="Email"><input id="loginPass" type="password" placeholder="Password"><button class="btn-green" onclick="login()">LOG IN →</button><p class="small" id="loginMsg"></p><button class="btn-dark" onclick="go('scr-welcome')">Don't have account? Create one</button></div></div>
 
-<!-- CREATE STEP BY STEP - REAL FIREBASE -->
+<!-- CREATE -->
 <div class="screen" id="scr-create"><div class="card"><span class="badge" id="stepBadge">STEP 1 / 6 • NAME</span><h2 id="stepTitle" style="margin-top:8px">What is your Name?</h2></div><div class="card">
 <div class="step" id="st1"><input id="cName" placeholder="Your Name"><button class="btn-green" onclick="nextStep(2)">NEXT →</button></div>
 <div class="step hidden" id="st2"><input id="cSurname" placeholder="Your Surname"><button class="btn-green" onclick="nextStep(3)">NEXT →</button><button class="btn-dark" onclick="nextStep(1)">← Back</button></div>
@@ -77,7 +90,6 @@ button{width:100%;padding:14px;border:0;border-radius:12px;font-weight:800;font-
 <div class="contactRow"><div class="contactAvatar" style="background:#25d366;color:#04210f">B</div><div style="flex:1"><b>Bokan 💎</b><div class="sub">Has App — Enter email to chat</div></div><button class="btnSmall btnChat" onclick="backToChats()">CHAT</button></div>
 <h3 style="font-size:15px;margin:16px 0 8px">📩 INVITE — Don't Have App Yet</h3>
 <div class="contactRow"><div class="contactAvatar" style="background:#333;color:#fff">M</div><div style="flex:1"><b>Mpho</b><div class="sub">No App</div></div><button class="btnSmall btnInvite" onclick="inviteFriend('Mpho')">INVITE</button></div>
-<div class="contactRow"><div class="contactAvatar" style="background:#333;color:#fff">T</div><div style="flex:1"><b>Thabo</b><div class="sub">No App</div></div><button class="btnSmall btnInvite" onclick="inviteFriend('Thabo')">INVITE</button></div>
 <button class="btn-dark" onclick="backToChats()">← Back to Chats</button></div>
 
 <div class="tabbar" id="tabbar" style="display:none"><button class="active" onclick="showTab('chats',this)">💬 Chats</button><button onclick="showTab('updates',this)">📖 Updates</button><button onclick="showTab('calls',this)">📞 Calls</button><button onclick="showTab('profile',this)">👤 Profile</button></div>
@@ -86,86 +98,24 @@ button{width:100%;padding:14px;border:0;border-radius:12px;font-weight:800;font-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, addDoc, query, where, orderBy, onSnapshot, serverTimestamp, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "PASTE_YOUR_API_KEY",
-  authDomain: "private-chats-ea469.firebaseapp.com",
-  projectId: "private-chats-ea469",
-  storageBucket: "private-chats-ea469.appspot.com",
-  messagingSenderId: "PASTE_YOUR_SENDER_ID",
-  appId: "PASTE_YOUR_APP_ID"
-};
+const firebaseConfig = { apiKey: "PASTE_YOUR_API_KEY", authDomain: "private-chats-ea469.firebaseapp.com", projectId: "private-chats-ea469", storageBucket: "private-chats-ea469.appspot.com", messagingSenderId: "PASTE_YOUR_SENDER_ID", appId: "PASTE_YOUR_APP_ID" };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-let currentUser=null, currentChatId=null, unsubMsg=null, myCode="123456";
-
+let currentUser=null, currentChatId=null, unsubMsg=null;
 const bundles=[{name:"Daily 20MB",price:"R5"},{name:"Daily 100MB",price:"R10"},{name:"Weekly 500MB",price:"R30"},{name:"Weekly 1GB",price:"R50"},{name:"Monthly 2GB",price:"R100"},{name:"Monthly 5GB",price:"R180"}];
 document.getElementById("bundleList").innerHTML=bundles.map(b=>`<div class="bundle"><div><b>${b.name}</b></div><div class="price">${b.price} <button class="btn-green" style="width:auto;padding:8px 12px" onclick="alert('Buy ${b.name} TEST')">Buy</button></div></div>`).join("");
-
-window.go=(id)=>{document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");window.scrollTo(0,0)};
-window.autoCode=()=>{document.getElementById("codeShow").textContent=document.getElementById("cCountry").value};
-window.nextStep=(n)=>{document.querySelectorAll(".step").forEach(s=>s.classList.add("hidden"));document.getElementById("st"+n).classList.remove("hidden");let t={1:"What is your Name?",2:"What is your Surname?",3:"What is your Date of Birth?",4:"Country, Number & Email",5:"Verify Your Code",6:"Profile Pic & Username"};document.getElementById("stepTitle").textContent=t[n];document.getElementById("stepBadge").textContent="STEP "+n+" / 6"};
-window.sendCode=()=>{let code=document.getElementById("cCountry").value,phone=document.getElementById("cPhone").value||"your number",email=document.getElementById("cEmail").value;if(!email){alert("Email is needed for Firebase Login — Please enter email");return}document.getElementById("verifyTo").textContent=code+" "+phone+" / "+email;myCode="123456";document.getElementById("demoCode").textContent=myCode;window.nextStep(5);alert("Code sent TEST: "+myCode)};
-window.verifyCode=()=>{let v=document.getElementById("cCode").value;if(v!==myCode){alert("Wrong code. Demo code is "+myCode);return}let n=document.getElementById("cName").value||"S";document.getElementById("finalAvatar").textContent=n[0].toUpperCase();window.nextStep(6)};
-window.finishCreate=async()=>{
-  try{
-    let name=document.getElementById("cName").value, surname=document.getElementById("cSurname").value, dob=document.getElementById("cDob").value, phone=document.getElementById("cCountry").value+" "+document.getElementById("cPhone").value, email=document.getElementById("cEmail").value.trim(), pass=document.getElementById("cPass").value, user=document.getElementById("cUsername").value||name;
-    if(!email||!pass){alert("Email + Password needed");return}
-    const cred=await createUserWithEmailAndPassword(auth,email,pass);
-    await setDoc(doc(db,"users",cred.user.uid),{email, name:name+" "+surname, surname, dob, phone, username:user});
-    document.getElementById("createMsg").innerText="Account created! Now Log In with Email + Password.";
-    alert("Real Account Created 💎 Now press Log In");
-    window.go("scr-login");
-  }catch(e){ document.getElementById("createMsg").innerText=e.message; alert(e.message); }
-};
+window.finishCreate=async()=>{ try{ let name=document.getElementById("cName").value, surname=document.getElementById("cSurname").value, dob=document.getElementById("cDob").value, phone=document.getElementById("cCountry").value+" "+document.getElementById("cPhone").value, email=document.getElementById("cEmail").value.trim(), pass=document.getElementById("cPass").value, user=document.getElementById("cUsername").value||name; if(!email||!pass){alert("Email + Password needed");return} const cred=await createUserWithEmailAndPassword(auth,email,pass); await setDoc(doc(db,"users",cred.user.uid),{email, name:name+" "+surname, surname, dob, phone, username:user}); document.getElementById("createMsg").innerText="Account created! Now Log In."; alert("Real Account Created 💎 Now press Log In"); go("scr-login"); }catch(e){ document.getElementById("createMsg").innerText=e.message; alert(e.message); } };
 window.login=async()=>{ try{ await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value, document.getElementById("loginPass").value); }catch(e){ document.getElementById("loginMsg").innerText=e.message; } };
 window.logout=()=>signOut(auth);
-onAuthStateChanged(auth, async(user)=>{
-  if(user){
-    currentUser=user;
-    await setDoc(doc(db,"users",user.uid),{email:user.email},{merge:true});
-    document.getElementById("myNamePill").textContent=user.email.split("@")[0];
-    document.getElementById("welcomeEmail").textContent=user.email;
-    document.getElementById("profInfo").innerHTML="Email: "+user.email;
-    document.getElementById("profEmail2").value=user.email;
-    window.go("scr-main"); document.getElementById("tabbar").style.display="flex";
-    loadChats();
-  } else {
-    // stay on splash/welcome until login
-  }
-});
-function loadChats(){
-  const q=query(collection(db,"chats"), where("members","array-contains", currentUser.email));
-  onSnapshot(q,(snap)=>{
-    let el=document.getElementById("chatList"); el.innerHTML="";
-    snap.forEach(d=>{ let c=d.data(); let div=document.createElement("div"); div.className="chat-item"; div.innerHTML=`<div class="avatar">${(c.name||"C")[0].toUpperCase()}</div><div><b>${c.name || c.members.filter(m=>m!==currentUser.email).join(", ")}</b><div class="small">${c.type} • Tap to open</div></div>`; div.onclick=()=>openChat(d.id,c); el.appendChild(div); });
-    if(snap.empty) el.innerHTML="<p class='small'>No chats yet. Start 1-to-1 above with friend's email.</p>";
-  });
-}
-window.startDM=async()=>{
-  const other=document.getElementById("dmEmail").value.trim().toLowerCase(); if(!other) return alert("Enter friend email");
-  const id=[currentUser.email, other].sort().join("__").replace(/[^a-zA-Z0-9_]/g,"_");
-  const ref=doc(db,"chats",id); const snap=await getDoc(ref);
-  if(!snap.exists()) await setDoc(ref,{type:"1-to-1", members:[currentUser.email, other], createdAt: serverTimestamp()});
-  openChat(id,{type:"1-to-1", members:[currentUser.email, other]});
-};
-window.createGroup=async()=>{
-  const name=document.getElementById("groupName").value.trim(); if(!name) return alert("Enter group name");
-  const members=[currentUser.email, ...document.getElementById("groupMembers").value.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean)];
-  const d=await addDoc(collection(db,"chats"),{type:"Group", name, members, createdAt: serverTimestamp()});
-  openChat(d.id,{type:"Group", name, members});
-};
-window.openChat=(id,c)=>{
-  currentChatId=id; document.getElementById("chatBox").style.display="block"; document.getElementById("chatTitle").innerText=c.name || c.members.filter(m=>m!==currentUser.email).join(", ");
-  if(unsubMsg) unsubMsg();
-  const q=query(collection(db,"chats",id,"messages"), orderBy("createdAt","asc"));
-  unsubMsg=onSnapshot(q,(snap)=>{ let el=document.getElementById("messages"); el.innerHTML=""; snap.forEach(d=>{ let m=d.data(); let div=document.createElement("div"); div.className="msg"+(m.sender===currentUser.email?" me":" other"); div.innerHTML=`<b>${m.sender===currentUser.email?"You":m.sender}</b><br>${m.text}`; el.appendChild(div); }); el.scrollTop=el.scrollHeight; });
-};
+onAuthStateChanged(auth, async(user)=>{ if(user){ currentUser=user; await setDoc(doc(db,"users",user.uid),{email:user.email},{merge:true}); document.getElementById("myNamePill").textContent=user.email.split("@")[0]; document.getElementById("welcomeEmail").textContent=user.email; document.getElementById("profInfo").innerHTML="Email: "+user.email; document.getElementById("profEmail2").value=user.email; go("scr-main"); document.getElementById("tabbar").style.display="flex"; loadChats(); } });
+function loadChats(){ const q=query(collection(db,"chats"), where("members","array-contains", currentUser.email)); onSnapshot(q,(snap)=>{ let el=document.getElementById("chatList"); el.innerHTML=""; snap.forEach(d=>{ let c=d.data(); let div=document.createElement("div"); div.className="chat-item"; div.innerHTML=`<div class="avatar">${(c.name||"C")[0].toUpperCase()}</div><div><b>${c.name || c.members.filter(m=>m!==currentUser.email).join(", ")}</b><div class="small">${c.type} • Tap to open</div></div>`; div.onclick=()=>openChat(d.id,c); el.appendChild(div); }); if(snap.empty) el.innerHTML="<p class='small'>No chats yet. Start 1-to-1 above.</p>"; }); }
+window.startDM=async()=>{ const other=document.getElementById("dmEmail").value.trim().toLowerCase(); if(!other) return alert("Enter friend email"); const id=[currentUser.email, other].sort().join("__").replace(/[^a-zA-Z0-9_]/g,"_"); const ref=doc(db,"chats",id); const snap=await getDoc(ref); if(!snap.exists()) await setDoc(ref,{type:"1-to-1", members:[currentUser.email, other], createdAt: serverTimestamp()}); openChat(id,{type:"1-to-1", members:[currentUser.email, other]}); };
+window.createGroup=async()=>{ const name=document.getElementById("groupName").value.trim(); if(!name) return alert("Enter group name"); const members=[currentUser.email, ...document.getElementById("groupMembers").value.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean)]; const d=await addDoc(collection(db,"chats"),{type:"Group", name, members, createdAt: serverTimestamp()}); openChat(d.id,{type:"Group", name, members}); };
+window.openChat=(id,c)=>{ currentChatId=id; document.getElementById("chatBox").style.display="block"; document.getElementById("chatTitle").innerText=c.name || c.members.filter(m=>m!==currentUser.email).join(", "); if(unsubMsg) unsubMsg(); const q=query(collection(db,"chats",id,"messages"), orderBy("createdAt","asc")); unsubMsg=onSnapshot(q,(snap)=>{ let el=document.getElementById("messages"); el.innerHTML=""; snap.forEach(d=>{ let m=d.data(); let div=document.createElement("div"); div.className="msg"+(m.sender===currentUser.email?" me":" other"); div.innerHTML=`<b>${m.sender===currentUser.email?"You":m.sender}</b><br>${m.text}`; el.appendChild(div); }); el.scrollTop=el.scrollHeight; }); };
 window.closeChat=()=>{ document.getElementById("chatBox").style.display="none"; if(unsubMsg) unsubMsg(); };
 window.sendMsg=async()=>{ let text=document.getElementById("msgInput").value.trim(); if(!text||!currentChatId) return; await addDoc(collection(db,"chats",currentChatId,"messages"),{text, sender:currentUser.email, createdAt: serverTimestamp()}); document.getElementById("msgInput").value=""; };
-window.showTab=(t,btn)=>{document.querySelectorAll(".tabbar button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");["chats","updates","calls","profile"].forEach(x=>document.getElementById("tab-"+x).classList.toggle("hidden",x!==t))};
-window.saveProfile=()=>{alert("Profile Saved ✓")};
-window.goContacts=()=>{window.go("scr-contacts");document.getElementById("tabbar").style.display="none"};
-window.backToChats=()=>{window.go("scr-main");document.getElementById("tabbar").style.display="flex"};
-windo
+document.getElementById("msgInput")?.addEventListener("keydown", e=>{ if(e.key==="Enter") window.sendMsg(); });
+</script>
+</body>
+  </html>
