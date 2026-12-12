@@ -2,130 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Private Chats 💎 - Seeta Holdings</title>
-<meta name="theme-color" content="#000000">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Private Chats 💎</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
-body{background:#000;color:#fff;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:80px;background-color:#000}
-.top{background:#0b0b0b;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;border-bottom:1px solid #222}
-.logo{font-weight:900;font-size:20px}.logo span{color:#facc15}
-.screen{display:none;padding:14px}.screen.active{display:block}
-.card{background:#111;border:1px solid #222;border-radius:16px;padding:14px;margin-bottom:12px}
-input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #333;background:#000;color:#fff;margin:8px 0;font-size:15px}
-button{width:100%;padding:14px;border:0;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;margin-top:8px}
-.btn-green{background:#25d366;color:#04210f}.btn-gold{background:#facc15;color:#111}.btn-dark{background:#1e1e1e;color:#fff;border:1px solid #333}
-.chat-item{display:flex;gap:12px;align-items:center;padding:12px;background:#111;border-radius:14px;margin-bottom:10px;cursor:pointer}
-.avatar{width:48px;height:48px;min-width:48px;border-radius:50%;background:#25d366;color:#04210f;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;overflow:hidden}
-.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#0b0b0b;display:flex;border-top:1px solid #222;z-index:20}
-.tabbar button{background:none;color:#888;padding:10px 0;font-size:12px;margin:0}.tabbar button.active{color:#fff;border-top:3px solid #25d366}
-.msg{max-width:80%;padding:10px 12px;border-radius:14px;margin:6px 0;font-size:14px}.me{background:#25d366;color:#04210f;margin-left:auto}.other{background:#1e1e1e}
-.badge{display:inline-block;background:#facc15;color:#111;font-size:11px;font-weight:900;padding:4px 8px;border-radius:20px}
-.small{font-size:12px;color:#999}.hidden{display:none!important}
-.bundle{display:flex;justify-content:space-between;align-items:center;background:#111;border:1px solid #222;border-radius:14px;padding:12px;margin-bottom:10px}
-.price{font-weight:900;color:#facc15}
-.contactRow{display:flex;align-items:center;gap:10px;background:#111;border:1px solid #222;border-radius:14px;padding:12px;margin-bottom:10px}
-.contactRow b{font-size:15px;color:#fff}.contactRow .sub{font-size:12px;color:#999}
-.contactAvatar{width:48px;height:48px;min-width:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
-.btnSmall{width:auto!important;padding:8px 14px!important;margin:0!important;font-size:13px;border-radius:10px;border:0;font-weight:800;cursor:pointer}
-.btnChat{background:#25d366;color:#04210f}.btnInvite{background:#facc15;color:#111}
-.fab{position:fixed;bottom:80px;right:16px;width:56px;height:56px;background:#25d366;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#04210f;box-shadow:0 4px 15px rgba(0,0,0,.5);cursor:pointer;z-index:30}
-.splash{text-align:center;padding:60px 20px 20px}.bigDiamond{font-size:90px}
-#messages{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.err{color:#ff6b6b;font-size:13px;margin-top:8px;white-space:pre-wrap}
+*{box-sizing:border-box;font-family:system-ui,Arial}body{background:#000;color:#fff;max-width:480px;margin:0 auto;padding:14px}.card{background:#111;border:1px solid #222;border-radius:16px;padding:14px;margin-bottom:12px}input{width:100%;padding:13px;border-radius:12px;border:1px solid #333;background:#000;color:#fff;margin:8px 0}button{width:100%;padding:14px;border:0;border-radius:12px;font-weight:800;cursor:pointer;margin-top:8px}.btn-green{background:#25d366}.btn-gold{background:#facc15}.btn-dark{background:#1e1e1e;color:#fff;border:1px solid #333}.err{color:#ff6b6b;font-size:13px}.screen{display:none}.screen.active{display:block}
 </style>
 <script>
-// HEAD - WELCOME ALWAYS WORKS
-function go(id){ var els=document.querySelectorAll(".screen"); for(var i=0;i<els.length;i++) els[i].classList.remove("active"); document.getElementById(id).classList.add("active"); window.scrollTo(0,0); }
-function autoCode(){ document.getElementById("codeShow").textContent=document.getElementById("cCountry").value; }
-function nextStep(n){ document.querySelectorAll(".step").forEach(s=>s.classList.add("hidden")); document.getElementById("st"+n).classList.remove("hidden"); var t={1:"What is your Name?",2:"What is your Surname?",3:"What is your Date of Birth?",4:"Country, Number & Email",5:"Verify Your Code - Last Step"}; document.getElementById("stepTitle").textContent=t[n]; document.getElementById("stepBadge").textContent="STEP "+n+" / 5"; }
-function sendCode(){ var code=document.getElementById("cCountry").value, phone=document.getElementById("cPhone").value||"your number", email=document.getElementById("cEmail").value; if(!email){alert("Email is needed");return} document.getElementById("verifyTo").textContent=code+" "+phone+" / "+email; document.getElementById("demoCode").textContent="123456"; nextStep(5); alert("Code sent TEST: 123456"); }
-function verifyCode(){ var v=document.getElementById("cCode").value; if(v!=="123456"){alert("Wrong code. Demo code is 123456");return} alert("Verified ✓ Creating your account now..."); finishCreate(); }
-function showTab(t,btn){ document.querySelectorAll(".tabbar button").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); ["chats","updates","calls","profile"].forEach(x=>document.getElementById("tab-"+x).classList.toggle("hidden",x!==t)); }
-function goContacts(){ go("scr-contacts"); document.getElementById("tabbar").style.display="none"; }
-function backToChats(){ go("scr-main"); document.getElementById("tabbar").style.display="flex"; }
-function inviteFriend(name){ var txt="Join me on Private Chats 💎 by Seeta Holdings — Chats, Calls, Wake-Up Calls, Data Only. Link: privatechats.seetaholdings"; if(navigator.share){navigator.share({title:"Private Chats",text:txt})}else{prompt("Copy link to send to "+name,txt)} alert("Invite sent to "+name+" ✓"); }
-function saveProfile(){ alert("Profile Saved ✓"); }
+function go(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); document.getElementById(id).classList.add("active"); }
+var auth=null, db=null;
+try{ firebase.initializeApp({apiKey:"AIzaSyALOlBR9vyqYkc_31GGeTi6OgXnA6SNUPI",authDomain:"private-chats-ea469.firebaseapp.com",projectId:"private-chats-ea469",storageBucket:"private-chats-ea469.firebasestorage.app",messagingSenderId:"887431275836",appId:"1:887431275836:web:4936624cb4a76abfb0ea39"}); auth=firebase.auth(); db=firebase.firestore(); }catch(e){ console.log(e); }
+async function login(){
+  var btn=document.getElementById("loginBtn"); btn.innerText="Logging in...";
+  var msg=document.getElementById("loginMsg"); msg.innerText="";
+  try{
+    var email=document.getElementById("loginEmail").value.trim(), pass=document.getElementById("loginPass").value;
+    if(!email||!pass){ msg.innerText="Enter Email + Password"; btn.innerText="LOG IN →"; return; }
+    if(!auth){ msg.innerText="Firebase not loaded. Check internet."; btn.innerText="LOG IN →"; return; }
+    await auth.signInWithEmailAndPassword(email,pass);
+    msg.innerText="Success! Entering app...";
+  }catch(e){ msg.innerText="ERROR: "+e.message; alert("LOGIN ERROR: "+e.message); btn.innerText="LOG IN →"; }
+}
+if(typeof auth!=="undefined" && auth){
+  auth.onAuthStateChanged(function(user){ if(user){ document.getElementById("welcomeEmail").textContent=user.email; go("scr-main"); } });
+}
+function testLogin(){ document.getElementById("loginBtn").innerText="Button Pressed! Connecting..."; setTimeout(login, 300); }
 </script>
 </head>
 <body>
-<div class="top"><div class="logo">PRIVATE CHATS <span>💎</span></div><div style="font-size:12px;background:#1e1e1e;padding:6px 10px;border-radius:20px" id="myNamePill">Seeta Holdings</div></div>
-
-<div class="screen active" id="scr-splash"><div class="splash"><div class="bigDiamond">💎</div><h1 style="font-size:32px;margin:10px 0">PRIVATE CHATS</h1><p style="color:#aaa">Chats • Calls • Wake-Up Calls<br>Data Only • Black Diamond • Real Firebase</p><div style="margin-top:30px"><button class="btn-gold" onclick="go('scr-welcome')" style="font-size:18px;padding:18px">WELCOME →</button><p class="small" style="margin-top:12px">By Seeta Holdings</p></div></div></div>
-
-<div class="screen" id="scr-welcome"><div class="card"><h2>Welcome 💎</h2><p class="small">Choose one</p></div><button class="btn-green" onclick="go('scr-create')">CREATE NEW ACCOUNT →</button><button class="btn-gold" onclick="go('scr-login')">LOG IN WITH ACCOUNT →</button><button class="btn-dark" onclick="go('scr-splash')">← Back</button></div>
-
-<div class="screen" id="scr-login"><div class="card"><h2>Log In — Real Firebase</h2><p class="small">Use Email + Password</p></div><div class="card"><input id="loginEmail" placeholder="Email"><input id="loginPass" type="password" placeholder="Password"><button class="btn-green" id="loginBtn" onclick="login()">LOG IN →</button><p class="err" id="loginMsg"></p><button class="btn-dark" onclick="go('scr-welcome')">Don't have account? Create one</button></div></div>
-
-<div class="screen" id="scr-create"><div class="card"><span class="badge" id="stepBadge">STEP 1 / 5 • NAME</span><h2 id="stepTitle" style="margin-top:8px">What is your Name?</h2></div><div class="card">
-<div class="step" id="st1"><input id="cName" placeholder="Your Name"><button class="btn-green" onclick="nextStep(2)">NEXT →</button></div>
-<div class="step hidden" id="st2"><input id="cSurname" placeholder="Your Surname"><button class="btn-green" onclick="nextStep(3)">NEXT →</button><button class="btn-dark" onclick="nextStep(1)">← Back</button></div>
-<div class="step hidden" id="st3"><p class="small">Date of Birth</p><input id="cDob" type="date"><button class="btn-green" onclick="nextStep(4)">NEXT →</button><button class="btn-dark" onclick="nextStep(2)">← Back</button></div>
-<div class="step hidden" id="st4"><p class="small">Country — Code fills automatically</p><select id="cCountry" onchange="autoCode()"><option value="+266">Lesotho 🇱🇸 (+266)</option><option value="+27">South Africa 🇿🇦 (+27)</option><option value="+263">Zimbabwe 🇿🇼 (+263)</option><option value="+260">Zambia 🇿🇲 (+260)</option><option value="+267">Botswana 🇧🇼 (+267)</option><option value="+268">Eswatini 🇸🇿 (+268)</option><option value="+1">USA 🇺🇸 (+1)</option><option value="+44">UK 🇬🇧 (+44)</option></select><p class="small">Country Code: <b id="codeShow" style="color:#facc15">+266</b></p><input id="cPhone" placeholder="Phone Number without code"><input id="cEmail" placeholder="Email — Needed for Firebase Login"><input id="cPass" type="password" placeholder="Create Password"><button class="btn-green" onclick="sendCode()">NEXT → SEND VERIFY CODE</button><button class="btn-dark" onclick="nextStep(3)">← Back</button></div>
-<div class="step hidden" id="st5"><p class="small">Verify Code to <b id="verifyTo"></b> — Last Step, No Profile Pic For Now</p><p style="font-size:22px;text-align:center;background:#000;padding:12px;border:1px dashed #facc15;border-radius:12px;margin:10px 0">DEMO CODE: <span id="demoCode" style="color:#facc15">123456</span></p><input id="cCode" placeholder="Enter 6-digit Code"><button class="btn-gold" onclick="verifyCode()">VERIFY & CREATE ACCOUNT 💎 →</button><p class="err" id="createMsg"></p></div>
-</div></div>
-
-<div class="screen" id="scr-main">
-<div id="tab-chats">
-<div class="card"><h2>💬 Chats</h2><p class="small">Real Firebase • Logged in as: <b id="welcomeEmail" style="color:#25d366"></b></p></div>
-<div class="card"><input id="dmEmail" placeholder="Start 1-to-1 Chat — Enter friend's email"><button class="btn-green" onclick="startDM()">Start 1-to-1 Chat →</button><input id="groupName" placeholder="Group name"><input id="groupMembers" placeholder="Group members emails, comma separated"><button class="btn-gold" onclick="createGroup()">Create Group Chat →</button></div>
-<div class="card"><h3>Your Chats</h3><div id="chatList"></div></div>
-<div class="card" id="chatBox" style="display:none"><h3 id="chatTitle">Chat</h3><div id="messages"></div><input id="msgInput" placeholder="Type message..."><button class="btn-green" onclick="sendMsg()">Send ➤</button><button class="btn-dark" onclick="closeChat()">← Back to Chats</button></div>
-<div class="fab" onclick="goContacts()">+</div>
-</div>
-<div id="tab-updates" class="hidden"><div class="card"><h2>📖 Updates / Stories</h2></div><div class="chat-item"><div class="avatar" style="background:#facc15;color:#111">+</div><div><b>Add Status</b><div class="small">Tap to add your story</div></div></div></div>
-<div id="tab-calls" class="hidden"><div class="card"><h2>📞 Calls — Data Only</h2><div style="display:flex;gap:10px"><button class="btn-green" onclick="alert('Normal Call — DATA ONLY')">📞 Normal Call</button><button class="btn-gold" onclick="document.getElementById('wakeBox').style.display='block'">⏰ Wake-Up Call</button></div></div><div class="card" id="wakeBox" style="display:none"><h3>⏰ Wake-Up — Bundles Inside</h3><input type="time" value="05:00"><input placeholder="Phone to wake"><div id="bundleList"></div><button class="btn-gold" onclick="alert('Wake-Up Booked TEST')">Book Wake-Up Call</button></div></div>
-<div id="tab-profile" class="hidden"><div class="card"><h2>👤 My Profile</h2><p class="small" id="profInfo"></p><p class="small">Profile Pic & Username — Coming Later</p></div><div class="card"><input id="profName2" placeholder="Name"><input id="profPhone2" placeholder="Phone"><input id="profEmail2" placeholder="Email"><button class="btn-green" onclick="saveProfile()">SAVE PROFILE ✓</button><button class="btn-dark" onclick="alert('Old number removed')">Remove Old Number</button></div><div class="card"><h3>💎 Diamond Membership — Coming Soon</h3><button class="btn-gold">JOIN DIAMOND — COMING SOON</button></div></div>
-<button class="btn-dark" onclick="logout()">Log Out</button>
-</div>
-
-<div class="screen" id="scr-contacts"><div class="card"><h2>👥 Contacts</h2><p class="small">People from your numbers + emails</p></div>
-<h3 style="color:#25d366;font-size:15px;margin:12px 0 8px">✅ HAVE Private Chats — On Top</h3>
-<div class="contactRow"><div class="contactAvatar" style="background:#25d366;color:#04210f">B</div><div style="flex:1"><b>Bokan 💎</b><div class="sub">Has App — Enter email to chat</div></div><button class="btnSmall btnChat" onclick="backToChats()">CHAT</button></div>
-<h3 style="font-size:15px;margin:16px 0 8px">📩 INVITE — Don't Have App Yet</h3>
-<div class="contactRow"><div class="contactAvatar" style="background:#333;color:#fff">M</div><div style="flex:1"><b>Mpho</b><div class="sub">No App</div></div><button class="btnSmall btnInvite" onclick="inviteFriend('Mpho')">INVITE</button></div>
-<button class="btn-dark" onclick="backToChats()">← Back to Chats</button></div>
-
-<div class="tabbar" id="tabbar" style="display:none"><button class="active" onclick="showTab('chats',this)">💬 Chats</button><button onclick="showTab('updates',this)">📖 Updates</button><button onclick="showTab('calls',this)">📞 Calls</button><button onclick="showTab('profile',this)">👤 Profile</button></div>
-
-<script>
-var auth=null, db=null;
-try{
-  var firebaseConfig = { apiKey: "AIzaSyALOlBR9vyqYkc_31GGeTi6OgXnA6SNUPI", authDomain: "private-chats-ea469.firebaseapp.com", projectId: "private-chats-ea469", storageBucket: "private-chats-ea469.firebasestorage.app", messagingSenderId: "887431275836", appId: "1:887431275836:web:4936624cb4a76abfb0ea39", measurementId: "G-N138V5V8GF" };
-  firebase.initializeApp(firebaseConfig);
-  auth = firebase.auth(); db = firebase.firestore();
-}catch(e){ console.log("Firebase init failed", e); }
-var currentUser=null, currentChatId=null, unsubMsg=null;
-var bundles=[{name:"Daily 20MB",price:"R5"},{name:"Daily 100MB",price:"R10"},{name:"Weekly 500MB",price:"R30"},{name:"Weekly 1GB",price:"R50"},{name:"Monthly 2GB",price:"R100"},{name:"Monthly 5GB",price:"R180"}];
-document.getElementById("bundleList").innerHTML=bundles.map(b=>`<div class="bundle"><div><b>${b.name}</b></div><div class="price">${b.price} <button class="btn-green" style="width:auto;padding:8px 12px" onclick="alert('Buy ${b.name} TEST')">Buy</button></div></div>`).join("");
-async function finishCreate(){
-  try{
-    var name=document.getElementById("cName").value, surname=document.getElementById("cSurname").value, dob=document.getElementById("cDob").value, phone=document.getElementById("cCountry").value+" "+document.getElementById("cPhone").value, email=document.getElementById("cEmail").value.trim(), pass=document.getElementById("cPass").value, user=name;
-    if(!email||!pass){ alert("Email + Password needed"); return; }
-    if(!auth){ alert("Firebase not loaded. Refresh."); return; }
-    try{
-      var cred=await auth.createUserWithEmailAndPassword(email,pass);
-      await db.collection("users").doc(cred.user.uid).set({email, name:name+" "+surname, surname, dob, phone, username:user});
-    }catch(e){ if(e.code==="auth/email-already-in-use"){ alert("You already have account. Logging you in..."); await auth.signInWithEmailAndPassword(email,pass); return; } throw e; }
-    alert("Account Created 💎 Now Log In"); go("scr-login");
-  }catch(e){ document.getElementById("createMsg").innerText=e.message; alert(e.message); }
-}
-async function login(){
-  var btn=document.getElementById("loginBtn"); btn.innerText="Logging in..."; document.getElementById("loginMsg").innerText="";
-  try{
-    var email=document.getElementById("loginEmail").value.trim(), pass=document.getElementById("loginPass").value;
-    if(!email||!pass){ document.getElementById("loginMsg").innerText="Enter Email + Password"; btn.innerText="LOG IN →"; return; }
-    if(!auth){ document.getElementById("loginMsg").innerText="Firebase not loaded. Refresh."; btn.innerText="LOG IN →"; return; }
-    await auth.signInWithEmailAndPassword(email,pass);
-  }catch(e){ document.getElementById("loginMsg").innerText="ERROR: "+e.message; alert("LOGIN ERROR: "+e.message); }
-  btn.innerText="LOG IN →";
-}
-function logout(){ if(auth) auth.signOut(); else location.reload(); }
-if(auth){
-  auth.onAuthStateChanged(async function(user){
-    if(user){
-      currentUser=user;
-      try{ await db.collection("users").doc(user.uid
+<div class="screen active" id="scr-splash"><h1 style="text-align:center">PRIVATE CHATS 💎</h1><p style="text-align:center;color:#aaa">Chats • Calls • Wake-Up Calls</p><button class="btn-gold" onclick="go('scr-login')" style="font-size:18px">WELCOME →</button></div>
+<div class="screen" id="scr-login"><div class="card"><h2>Log In</h2><input id="loginEmail" placeholder="Email"><input id="loginPass" type="password" placeholder="Password"><button class="btn-green" id="loginBtn" onclick="testLogin()">LOG IN →</button><p class="err" id="loginMsg"></p><p style="font-size:12px;color:#999">If button changes to 'Button Pressed', button works. If red error shows, screenshot it.</p></div></div>
+<div class="screen" id="scr-main"><div class="card"><h2>💬 Chats — You Are Inside! 💎</h2><p>Logged in as: <b id="welcomeEmail"></b></p><p style="font-size:12px;color:#999">If you see this, LOG IN worked! Full app will be added back next.</p></div></div>
+</body>
+  </html>
