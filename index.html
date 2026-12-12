@@ -33,16 +33,31 @@ input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px soli
 .phoneRow input:first-child{width:110px;text-align:center;font-weight:900}
 .profilePic{width:90px;height:90px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:40px;margin:10px auto;overflow:hidden}
 .profilePic img{width:100%;height:100%;object-fit:cover}
+/* WHATSAPP CHATS - CLEAN, NO BOX */
+.wa-list{padding:0}
+.wa-row{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid #222;cursor:pointer}
+.wa-row:active{background:#222}
+.wa-ava{width:50px;height:50px;min-width:50px;border-radius:50%;background:#00c853;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px}
+.wa-name{font-size:16px;font-weight:700}
+.wa-sub{font-size:12px;color:#aaa}
+.wa-chat-header{display:flex;align-items:center;gap:10px;padding:12px;background:#111;border-bottom:1px solid #333}
 </style>
 </head>
 <body>
 <header>PRIVATE <span>CHATS</span> 💎</header>
 
-<div id="welcomeBox" class="card">
-<h2>Welcome to Private Chats 💎</h2>
-<p>Real Chats + Real Wake Up Calls</p>
+<!-- FRONT - LOGO + WELCOME ONLY -->
+<div id="welcomeBox" class="card" style="text-align:center;padding:40px 14px">
+<h2 style="font-size:32px">Welcome to Private Chats 💎</h2>
+<button onclick="showChoice()" style="font-size:18px;padding:18px">WELCOME →</button>
+</div>
+
+<!-- AFTER WELCOME -->
+<div id="choiceBox" class="card hidden">
+<h2>Welcome 💎</h2>
 <button onclick="showCreate()">Create Account</button>
 <button class="sec" onclick="showLogin()">Log In</button>
+<button class="back" onclick="showSplash()">← Back</button>
 </div>
 
 <div id="loginBox" class="card hidden">
@@ -50,7 +65,7 @@ input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px soli
 <input id="loginId" placeholder="Phone e.g +266 50000000 OR Email">
 <input id="loginPass" type="password" placeholder="Password">
 <button onclick="doLogin()">Log In</button>
-<button class="back" onclick="showOutside()">← Back</button>
+<button class="back" onclick="showChoice()">← Back</button>
 <p id="loginMsg"></p>
 </div>
 
@@ -58,7 +73,7 @@ input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px soli
 <h2>Create Account</h2>
 <div class="stepBar"><div id="stepFill"></div></div>
 <p class="small" id="stepText">Step 1 of 5: Your Name</p>
-<div id="step1"><input id="regName" placeholder="Your Name"><button onclick="step1Next()">Next →</button><button class="back" onclick="showOutside()">← Back</button></div>
+<div id="step1"><input id="regName" placeholder="Your Name"><button onclick="step1Next()">Next →</button><button class="back" onclick="showChoice()">← Back</button></div>
 <div id="step2" class="hidden"><input id="regSurname" placeholder="Surname"><input id="regEmail" placeholder="Email"><label class="small">Date of Birth</label><input id="regDob" type="date"><input id="regPass" type="password" placeholder="Create Password"><button onclick="step2Next()">Next →</button><button class="back" onclick="goStep(1)">← Back</button></div>
 <div id="step3" class="hidden">
 <label class="small">Choose Country - code will change automatically</label>
@@ -82,11 +97,27 @@ input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px soli
 
 <div id="appBox" class="hidden">
 <div class="card"><b id="myEmail"></b> <span class="badge">💎 PRIVATE CHATS</span><p class="small">👤 <span id="myName"></span> | <span id="myUsername"></span></p><p class="small">Country: <span id="myCountry"></span> | 📞 <span id="myPhone"></span></p><button class="sec" onclick="doLogout()">Log Out</button></div>
-<div id="tab-chats" class="card"><h3>Chats</h3><input id="friendEmail" placeholder="Add friend by email or phone"><button onclick="addFriend()">+ Add Friend</button><div id="chatFriends"></div><div id="chatBox" class="hidden"><h4 id="chattingWith"></h4><div id="messages" style="max-height:300px;overflow:auto"></div><input id="msgInput" placeholder="Type message..."><button onclick="sendMsg()">Send Message</button></div></div>
-<div id="tab-calls" class="card hidden"><h3>Wake Up Calls ☎️</h3><p class="small">Book a wake-up call. App connects on internet, not direct call.</p><div class="card" style="margin:12px 0"><h4>📅 Book Wake-Up Call</h4><input id="wakeFriend" placeholder="Friend name / number"><label class="small">Wake-Up Date + Time</label><input id="wakeTime" type="datetime-local"><textarea id="wakeMsg" placeholder="Wake-up message" rows="2"></textarea><button onclick="bookWake()">Book Wake-Up Call ✅</button><p class="small" id="wakeConfirm"></p><div id="wakeList"></div></div><div id="callFriends"></div><p id="callStatus"></p></div>
-<div id="tab-bundles" class="card hidden"><h3>Data Bundles for Wake-Up Calls 🔥</h3><p>Prices in <b id="bundleCurrency"></b> - for <b id="bundleCountry"></b></p><p class="small">Buy data in this app to wake someone even if they have no data.</p><div id="bundlesList"></div></div>
+
+<!-- CHATS - WHATSAPP STYLE, CLEAN LIST, NO BOX -->
+<div id="tab-chats" class="card" style="padding:0;overflow:hidden">
+<div style="padding:14px"><h3>Chats</h3><input id="friendEmail" placeholder="Add friend by email or phone"><button onclick="addFriend()">+ Add Friend</button></div>
+<div id="chatFriends" class="wa-list"></div>
+<div id="chatBox" class="hidden">
+<div class="wa-chat-header"><button onclick="closeChat()" style="width:auto;padding:8px 12px;margin:0">←</button><div class="wa-ava" id="chatAvatar">M</div><div><div class="wa-name" id="chattingWith">Mpho</div><div class="wa-sub">Online</div></div></div>
+<div id="messages" style="max-height:300px;overflow:auto;padding:10px"></div>
+<div style="padding:10px"><input id="msgInput" placeholder="Type message..."><button onclick="sendMsg()">Send Message</button></div>
+</div>
+</div>
+
+<!-- CALLS - ONLY 2 BUTTONS -->
+<div id="tab-calls" class="card hidden"><h3>Calls ☎️</h3><button onclick="alert('Normal Call - DATA ONLY, Test')">📞 Normal Call</button><button onclick="showTab('bundles')">⏰ Wake-Up Call</button><div id="callFriends"></div><p id="callStatus"></p></div>
+
+<div id="tab-bundles" class="card hidden"><h3>Data Bundles for Wake-Up Calls 🔥</h3><p>Prices in <b id="bundleCurrency"></b> - for <b id="bundleCountry"></b></p><div id="bundlesList"></div></div>
+
 <div id="tab-posts" class="card hidden"><h3>Posts 📝</h3><input id="postInput" placeholder="What's on your mind?"><button onclick="createPost()">Post</button><div id="postsList"></div></div>
-<div id="tab-profile" class="card hidden"><h3>My Profile 👤</h3><div class="profilePic" id="profilePicBig">👤</div><p>Name: <b id="profileName"></b></p><p>Username: <b id="profileUsername"></b></p><p>Bio: <span id="profileBio"></span></p><p>Country: <b id="profileCountry"></b></p><p>Phone: <b id="profilePhone"></b></p><p><span class="badge">💎 PRIVATE CHATS USER</span></p><p class="small">About: Private Chats is a product of Seeta Holdings. Founder: Makhabane Alexis Seeta. Idea born in Botlokwa, South Africa. Built in Maseru, Roma, Lesotho.</p></div>
+
+<!-- PROFILE - CLEANED, NO YELLOW BADGE, NO LONG MESSAGE -->
+<div id="tab-profile" class="card hidden"><h3>My Profile 👤</h3><div class="profilePic" id="profilePicBig">👤</div><p>Name: <b id="profileName"></b></p><p>Username: <b id="profileUsername"></b></p><p>Bio: <span id="profileBio"></span></p><p>Country: <b id="profileCountry"></b></p><p>Phone: <b id="profilePhone"></b></p></div>
 </div>
 
 <div id="bottomNav" class="bottomNav" style="display:none">
@@ -97,10 +128,12 @@ input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px soli
 var tempUserData={}; var profilePicData="👤";
 function $(id){return document.getElementById(id);}
 function goStep(n){for(var i=1;i<=5;i++){$('step'+i).classList.add('hidden');} $('step'+n).classList.remove('hidden'); $('stepText').innerText='Step '+n+' of 5'; $('stepFill').style.width=(n*20)+'%';}
-function showOutside(){$('welcomeBox').classList.remove('hidden'); $('loginBox').classList.add('hidden'); $('signupBox').classList.add('hidden'); $('appBox').classList.add('hidden'); $('bottomNav').style.display='none';}
-function showInside(){$('welcomeBox').classList.add('hidden'); $('loginBox').classList.add('hidden'); $('signupBox').classList.add('hidden'); $('appBox').classList.remove('hidden'); $('bottomNav').style.display='flex';}
-function showCreate(){$('welcomeBox').classList.add('hidden'); $('signupBox').classList.remove('hidden'); goStep(1);}
-function showLogin(){$('welcomeBox').classList.add('hidden'); $('loginBox').classList.remove('hidden');}
+function showSplash(){$('welcomeBox').classList.remove('hidden'); $('choiceBox').classList.add('hidden'); $('loginBox').classList.add('hidden'); $('signupBox').classList.add('hidden'); $('appBox').classList.add('hidden'); $('bottomNav').style.display='none';}
+function showChoice(){$('welcomeBox').classList.add('hidden'); $('choiceBox').classList.remove('hidden');}
+function showOutside(){showSplash();}
+function showInside(){$('welcomeBox').classList.add('hidden'); $('choiceBox').classList.add('hidden'); $('loginBox').classList.add('hidden'); $('signupBox').classList.add('hidden'); $('appBox').classList.remove('hidden'); $('bottomNav').style.display='flex';}
+function showCreate(){$('welcomeBox').classList.add('hidden'); $('choiceBox').classList.add('hidden'); $('signupBox').classList.remove('hidden'); goStep(1);}
+function showLogin(){$('welcomeBox').classList.add('hidden'); $('choiceBox').classList.add('hidden'); $('loginBox').classList.remove('hidden');}
 function step1Next(){if(!$('regName').value.trim()){alert('Type your name first');return;} goStep(2);}
 function step2Next(){if(!$('regSurname').value.trim()||!$('regEmail').value.trim()||!$('regDob').value||!$('regPass').value){alert('Fill Surname, Email, Birthday and Password');return;} goStep(3);}
 function countryChange(){var p=$('regCountry').value.split('|'); $('countryCode').value=p[3]; $('fullNumberPreview').innerText=p[3]+' '+($('regPhone').value||'...');}
@@ -108,7 +141,7 @@ function sendSMSCode(){var phone=$('regPhone').value.trim(); if(!phone||phone.le
 function verifySMS(){if($('smsCode').value.trim()==='123456'){goStep(5);}else{alert('Wrong code. In test use 123456');}}
 function picChange(e){var f=e.target.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){profilePicData='<img src="'+r.result+'">'; $('picPreview').innerHTML=profilePicData;}; r.readAsDataURL(f);}
 function showTab(t){['chats','calls','bundles','posts','profile'].forEach(function(x){$('tab-'+x).classList.add('hidden');}); $('tab-'+t).classList.remove('hidden'); document.querySelectorAll('.bottomNav button').forEach(function(b){b.classList.remove('active');}); $('nav-'+t).classList.add('active');}
-function bookWake(){var f=$('wakeFriend').value; var t=$('wakeTime').value; var m=$('wakeMsg').value; if(!f||!t){alert('Type friend + time first');return;} $('wakeConfirm').innerText='✅ Wake-Up Call Booked for '+f+' at '+t; var d=document.createElement('div'); d.className='post'; d.innerText='⏰ Wake-Up: '+f+' | '+t+' | '+(m||'Wake up!'); $('wakeList').appendChild(d);}
+function closeChat(){ $('chatBox').classList.add('hidden'); $('chatFriends').classList.remove('hidden'); }
 </script>
 
 <script type="module">
@@ -138,12 +171,35 @@ window.doLogout=()=>signOut(auth);
 window.finishSignup=async()=>{try{const name=$("regName").value.trim(),surname=$("regSurname").value.trim(),emailV=$("regEmail").value.trim().toLowerCase(),dob=$("regDob").value,passV=$("regPass").value;if(!name||!surname||!emailV||!dob||!passV)return alert("Fill all");$("signupMsg").innerText="Creating account...";const cred=await createUserWithEmailAndPassword(auth,emailV,passV);const profile={name,surname,email:emailV,dob,username:($("regUsername").value.trim()||"@"+name.toLowerCase()),bio:$("regBio").value.trim()||"",country:tempUserData.country||"Lesotho",currencyCode:tempUserData.currencyCode||"LSL",currencySymbol:tempUserData.currencySymbol||"M",phone:tempUserData.phone||"",pic:profilePicData,createdAt:serverTimestamp()};await setDoc(doc(db,"users",cred.user.uid),profile);await setDoc(doc(db,"phoneMap",(tempUserData.phone||"").replaceAll("+","").replaceAll(" ","")),{email:emailV,uid:cred.user.uid});$("signupMsg").innerText="Done!";}catch(e){$("signupMsg").innerText=e.message;alert(e.message);}};
 onAuthStateChanged(auth,async(u)=>{me=u;if(u){const udoc=await getDoc(doc(db,"users",u.uid));if(udoc.exists())myProfile=udoc.data();else myProfile={country:"Lesotho",currencyCode:"LSL",currencySymbol:"M"};window.showInside();$("myEmail").innerText=myProfile.email||u.email;$("myName").innerText=(myProfile.name||"")+" "+(myProfile.surname||"");$("myUsername").innerText=myProfile.username||"";$("myCountry").innerText=myProfile.country;$("myPhone").innerText=myProfile.phone||"";$("profileName").innerText=$("myName").innerText;$("profileUsername").innerText=myProfile.username;$("profileBio").innerText=myProfile.bio;$("profileCountry").innerText=myProfile.country;$("profilePhone").innerText=myProfile.phone;$("profilePicBig").innerHTML=myProfile.pic||"👤";renderBundles();loadFriends();loadPosts();}else{window.showOutside();}});
 window.addFriend=async()=>{const f=$("friendEmail").value.trim().toLowerCase();if(!f)return alert("Type friend email or phone");await addDoc(collection(db,"friends"),{owner:(myProfile.email||me.email).toLowerCase(),friendEmail:f,createdAt:serverTimestamp()});$("friendEmail").value="";loadFriends();};
-async function loadFriends(){const myE=(myProfile.email||me.email).toLowerCase();const q=query(collection(db,"friends"),where("owner","==",myE));const snap=await getDocs(q);let list=snap.docs.map(d=>d.data().friendEmail);const q2=query(collection(db,"friends"),where("friendEmail","==",myE));const snap2=await getDocs(q2);snap2.docs.forEach(d=>{if(!list.includes(d.data().owner))list.push(d.data().owner);});friends=[...new Set(list)];$("chatFriends").innerHTML=friends.map(f=>`<div class="friend"><span>${f}</span><button onclick="openChat('${f}')">Chat</button></div>`).join("")||"Add a friend to start chatting";$("callFriends").innerHTML=friends.map(f=>`<div class="friend"><span>${f}</span><button onclick="alert('Calling ${f} - Test call')">📞 Voice</button></div>`).join("")||"Add a friend to call";}
+async function loadFriends(){
+  const myE=(myProfile.email||me.email).toLowerCase();
+  const q=query(collection(db,"friends"),where("owner","==",myE));
+  const snap=await getDocs(q);
+  let list=snap.docs.map(d=>d.data().friendEmail);
+  const q2=query(collection(db,"friends"),where("friendEmail","==",myE));
+  const snap2=await getDocs(q2);
+  snap2.docs.forEach(d=>{if(!list.includes(d.data().owner))list.push(d.data().owner);});
+  friends=[...new Set(list)];
+  $("chatFriends").innerHTML=friends.map(f=>{
+    let shortName=f.split("@")[0];
+    let letter=(shortName[0]||"M").toUpperCase();
+    return `<div class="wa-row" onclick="openChat('${f}')"><div class="wa-ava">${letter}</div><div><div class="wa-name">${shortName}</div><div class="wa-sub">Tap to chat</div></div></div>`;
+  }).join("")||"<p class='small' style='padding:14px'>Add a friend to start chatting</p>";
+  $("callFriends").innerHTML=friends.map(f=>`<div class="wa-row"><div class="wa-ava">${(f[0]||"M").toUpperCase()}</div><div style="flex:1"><div class="wa-name">${f.split("@")[0]}</div></div><button onclick="alert('Calling ${f} - Test call')" style="width:auto">📞</button></div>`).join("")||"Add a friend to call";
+}
 function chatIdFor(other){return[(myProfile.email||me.email).toLowerCase().trim(),other.toLowerCase().trim()].sort().join("__");}
-window.openChat=(other)=>{currentChat=other.toLowerCase().trim();$("chattingWith").innerText="Chatting with "+currentChat;$("chatBox").classList.remove("hidden");if(unsubscribeMsg)unsubscribeMsg();const q=query(collection(db,"messages"),where("chatId","==",chatIdFor(currentChat)),orderBy("createdAt","asc"));unsubscribeMsg=onSnapshot(q,snap=>{$("messages").innerHTML="";snap.forEach(d=>{const m=d.data();const div=document.createElement("div");div.className="msg "+((m.sender||"").toLowerCase()===(myProfile.email||me.email).toLowerCase()?"me":"other");div.innerText=m.text||"";$("messages").appendChild(div);});$("messages").scrollTop=$("messages").scrollHeight;});};
+window.openChat=(other)=>{
+  currentChat=other.toLowerCase().trim();
+  $("chattingWith").innerText=other.split("@")[0];
+  $("chatAvatar").innerText=(other[0]||"M").toUpperCase();
+  $("chatBox").classList.remove("hidden"); $("chatFriends").classList.add("hidden");
+  if(unsubscribeMsg)unsubscribeMsg();
+  const q=query(collection(db,"messages"),where("chatId","==",chatIdFor(currentChat)),orderBy("createdAt","asc"));
+  unsubscribeMsg=onSnapshot(q,snap=>{$("messages").innerHTML="";snap.forEach(d=>{const m=d.data();const div=document.createElement("div");div.className="msg "+((m.sender||"").toLowerCase()===(myProfile.email||me.email).toLowerCase()?"me":"other");div.innerText=m.text||"";$("messages").appendChild(div);});$("messages").scrollTop=$("messages").scrollHeight;});
+};
 window.sendMsg=async()=>{if(!currentChat||!$("msgInput").value.trim())return;const txt=$("msgInput").value;$("msgInput").value="";await addDoc(collection(db,"messages"),{chatId:chatIdFor(currentChat),sender:(myProfile.email||me.email).toLowerCase(),text:txt,createdAt:serverTimestamp()});};
 window.createPost=async()=>{if(!$("postInput").value.trim())return;await addDoc(collection(db,"posts"),{author:(myProfile.email||me.email),text:$("postInput").value,createdAt:serverTimestamp()});$("postInput").value="";loadPosts();};
 async function loadPosts(){const q=query(collection(db,"posts"),orderBy("createdAt","desc"));const snap=await getDocs(q);$("postsList").innerHTML="";snap.forEach(d=>{const p=d.data();const div=document.createElement("div");div.className="post";div.innerText=(p.author||"")+" : "+(p.text||"");$("postsList").appendChild(div);});}
 </script>
 </body>
-                                                                                                                                                                                                                              </html>
+  </html>
